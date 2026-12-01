@@ -1,0 +1,1416 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Calendario Will of Fire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Concepto: tablero de control de entrenador. Cabecera negra con fuego rojo,
+   superficies claras o negras según el tema, color solo para codificar pilar, plataforma y estado. */
+:root{
+  --bg:#F4F3F3; --surface:#FFFFFF; --surface2:#ECEAEA; --ink:#0D0B0B; --ink2:#575150; --line:#D9D5D5;
+  --accent:#C8141A; --accent-ink:#FFFFFF; --accent-soft:#F8DEDF;
+  --head-bg:#0D0B0B; --head-fg:#F5F2F2; --head-line:#2D2929;
+  --chip-bg:.94; --chip-fg:.36; --dot-l:.58;
+  --ok:#1C7A44; --warn:#9A6200; --bad:#B3261E;
+  --shadow:0 12px 40px rgba(13,11,11,.18);
+  --f-disp:"Barlow Condensed","Arial Narrow",Impact,sans-serif;
+  --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"DM Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0B0A0A; --surface:#151313; --surface2:#1F1C1C; --ink:#F4F1F1; --ink2:#A8A1A0; --line:#2F2B2B;
+  --accent:#FF4A4A; --accent-ink:#0B0A0A; --accent-soft:#3A1616;
+  --head-bg:#000000; --head-fg:#F5F2F2; --head-line:#2D2929;
+  --chip-bg:.29; --chip-fg:.88; --dot-l:.72;
+  --ok:#5BD08A; --warn:#E8B04A; --bad:#FF8A80;
+  --shadow:0 12px 40px rgba(0,0,0,.6);
+  color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0B0A0A; --surface:#151313; --surface2:#1F1C1C; --ink:#F4F1F1; --ink2:#A8A1A0; --line:#2F2B2B;
+  --accent:#FF4A4A; --accent-ink:#0B0A0A; --accent-soft:#3A1616;
+  --head-bg:#000000; --head-fg:#F5F2F2; --head-line:#2D2929;
+  --chip-bg:.29; --chip-fg:.88; --dot-l:.72;
+  --ok:#5BD08A; --warn:#E8B04A; --bad:#FF8A80;
+  --shadow:0 12px 40px rgba(0,0,0,.6);
+  color-scheme:dark;}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3{font-family:var(--f-disp);font-weight:700;text-wrap:balance;line-height:1.05;letter-spacing:.01em}
+.mono{font-family:var(--f-mono);font-size:12px}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* cabecera */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--head-bg);color:var(--head-fg);border-bottom:1px solid var(--head-line)}
+.top-in{max-width:1240px;margin:0 auto;padding:10px clamp(16px,3vw,28px) 0;display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand b{font-family:var(--f-disp);font-size:22px;letter-spacing:.06em;text-transform:uppercase}
+.brand b i{font-style:normal;color:#FF4A4A}
+.brand span{font-size:12px;color:#B9B2B1}
+.sync{font-family:var(--f-mono);font-size:11px;color:#B9B2B1}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*clamp(16px,3vw,28px));padding:0 clamp(16px,3vw,28px)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:none;border:0;border-bottom:3px solid transparent;color:#B9B2B1;padding:8px 12px 9px;font-weight:600;font-size:13.5px;white-space:nowrap}
+.tab:hover{color:#fff}
+.tab[aria-current="page"]{color:#fff;border-bottom-color:#FF4A4A}
+
+main{max-width:1240px;margin:0 auto;padding:22px clamp(16px,3vw,28px) 64px;display:flex;flex-direction:column;gap:28px}
+section{min-width:0}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.sec-h h2{font-size:26px}
+.sec-h p{color:var(--ink2);font-size:13px;max-width:62ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px;min-width:0}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.muted{color:var(--ink2)}
+.sm{font-size:12.5px}
+
+/* chips */
+.chip{--h:0;--c:.08;display:inline-flex;align-items:center;gap:.4em;padding:2px 7px;border-radius:3px;font-size:11.5px;font-weight:600;line-height:1.35;letter-spacing:.01em;
+  background:oklch(var(--chip-bg) var(--c) var(--h));color:oklch(var(--chip-fg) calc(var(--c)*1.9) var(--h));white-space:nowrap;max-width:100%}
+.chip.solid{background:oklch(var(--dot-l) .15 var(--h));color:var(--accent-ink)}
+.chip.line{background:transparent;box-shadow:inset 0 0 0 1px oklch(var(--dot-l) .12 var(--h))}
+.chip.gray{--c:0}
+.pl{display:inline-flex;align-items:center;gap:5px;font-family:var(--f-mono);font-size:11px;font-weight:500;padding:1px 6px;border-radius:3px;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);white-space:nowrap}
+.pl::before{content:"";width:7px;height:7px;border-radius:50%;background:oklch(var(--dot-l) .17 var(--h,0))}
+.ev{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:3px;line-height:1.35}
+.ev.c{background:var(--accent);color:var(--accent-ink)}
+.ev.p{box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent);border-style:dashed}
+.ev.p{outline:1px dashed var(--accent);outline-offset:-1px;box-shadow:none}
+.ev.f{background:var(--surface2);color:var(--ink2)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:stretch}
+.hero-main{padding:6px 0}
+.hero h1{font-size:clamp(40px,8vw,84px);text-transform:uppercase;letter-spacing:.005em}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p.lead{margin-top:14px;font-size:16px;max-width:58ch}
+.hero-note{display:flex;flex-direction:column;gap:10px;background:var(--head-bg);color:var(--head-fg);border-radius:6px;padding:18px}
+.hero-note .eyebrow{color:#B9B2B1}
+.hero-note .big{font-family:var(--f-disp);font-size:44px;line-height:1;font-weight:700}
+.hero-note .big small{font-size:16px;color:#B9B2B1;font-weight:600}
+.hero-note .row{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--head-line);padding-top:8px;font-size:13px}
+.hero-note .row span:last-child{font-family:var(--f-mono)}
+@media (max-width:820px){.hero{grid-template-columns:1fr}}
+
+/* barras */
+.bars{display:flex;flex-direction:column;gap:7px}
+.bar{display:grid;grid-template-columns:minmax(90px,150px) 1fr 28px;align-items:center;gap:10px;font-size:12.5px}
+.bar .t{height:9px;background:var(--surface2);border-radius:2px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:oklch(var(--dot-l) .15 var(--h,0));min-width:2px}
+.bar .t i.acc{background:var(--accent)}
+.bar b{font-family:var(--f-mono);font-weight:500;text-align:right}
+.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* línea de semanas */
+.weeks{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;background:var(--surface);overflow:hidden}
+.wk{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;padding:12px 14px;border-top:1px solid var(--line)}
+.wk:first-child{border-top:0}
+.wk-l{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+.wk-l b{font-family:var(--f-disp);font-size:20px;line-height:1}
+.wk-l .mono{color:var(--ink2)}
+.wk-r{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:6px;min-width:0;align-content:start}
+.pc{--h:0;display:flex;align-items:center;gap:7px;text-align:left;border:0;border-radius:4px;padding:6px 8px;min-width:0;width:100%;
+  background:oklch(var(--chip-bg) .06 var(--h));color:var(--ink)}
+.pc:hover{box-shadow:inset 0 0 0 1px oklch(var(--dot-l) .15 var(--h))}
+.pc .d{font-family:var(--f-mono);font-size:11px;color:var(--ink2);flex:none;width:44px}
+.pc .t{flex:1;min-width:0;font-size:12.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc.st{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.pc.st .t{color:var(--ink2);font-weight:400}
+.pc .pip{width:7px;height:7px;border-radius:50%;flex:none;background:oklch(var(--dot-l) .15 var(--h))}
+.pc.cond .t::after{content:" *";color:var(--accent)}
+@media (max-width:640px){.wk{grid-template-columns:1fr;gap:8px}.wk-l{flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:8px}}
+
+/* acciones */
+.acc-card{display:flex;flex-direction:column;gap:10px}
+.acc-card .k{font-family:var(--f-disp);font-size:48px;line-height:.9;color:var(--accent);font-weight:700}
+.acc-card h3{font-size:22px}
+.acc-card ul{margin:0;padding-left:18px;color:var(--ink2);font-size:13px}
+.acc-card .list{display:flex;flex-direction:column;gap:4px}
+
+/* mes */
+.m-head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px}
+.m-head h1{font-size:clamp(44px,9vw,92px);text-transform:uppercase}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.stat b{display:block;font-family:var(--f-disp);font-size:34px;line-height:1}
+.stat span{font-size:12px;color:var(--ink2)}
+@media (max-width:820px){.m-head{grid-template-columns:1fr}}
+.banner{background:var(--accent-soft);color:var(--ink);border-radius:6px;padding:10px 12px;font-size:13px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);background:var(--surface)}
+.cal .dh{padding:6px 8px;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface2)}
+.cal .dc{min-height:112px;padding:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px;min-width:0}
+.cal .dc.out{background:repeating-linear-gradient(135deg,transparent 0 7px,var(--surface2) 7px 8px);color:var(--ink2)}
+.cal .dn{font-family:var(--f-mono);font-size:11.5px;color:var(--ink2);display:flex;justify-content:space-between;gap:4px}
+.cal .dc.today .dn b{background:var(--accent);color:var(--accent-ink);padding:0 5px;border-radius:3px}
+.cal .pc{padding:4px 6px;align-items:flex-start;flex-wrap:wrap;gap:3px 6px}
+.cal .pc .t{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;flex:1 1 100%;font-size:11.5px;line-height:1.25}
+.cal .pc .d{display:none}
+.cal .evs{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.agenda{display:none;flex-direction:column;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.ag-day{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;padding:10px 12px;border-top:1px solid var(--line)}
+.ag-day:first-child{border-top:0}
+.ag-day .dd{font-family:var(--f-disp);font-size:26px;line-height:1}
+.ag-day .dd small{display:block;font-family:var(--f-mono);font-size:11px;color:var(--ink2);font-weight:400}
+.ag-day .items{display:flex;flex-direction:column;gap:6px;min-width:0}
+@media (max-width:900px){.cal{display:none}.agenda{display:flex}}
+
+/* filtros y tabla */
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.filters label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);min-width:0}
+.filters select,.filters input,.inp{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:6px 8px;min-width:0;font-size:13px;text-transform:none;letter-spacing:0;font-weight:400;color:var(--ink)}
+.filters input{width:min(100%,200px)}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:4px;padding:7px 12px;font-weight:600;font-size:13px}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.twrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:1160px}
+th{position:sticky;top:0;background:var(--surface2);text-align:left;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);padding:8px 10px;font-weight:600;white-space:nowrap}
+td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top;font-size:13px}
+tbody tr:hover{background:var(--surface2)}
+td.id,td.fe{font-family:var(--f-mono);font-size:12px;white-space:nowrap}
+td .tm{background:none;border:0;padding:0;text-align:left;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+td .tm:hover{text-decoration-color:var(--accent)}
+td select{background:transparent;border:1px solid var(--line);border-radius:4px;padding:3px 4px;font-size:12px;max-width:150px}
+td.empty{color:var(--ink2)}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(640px,100%);background:var(--surface);z-index:50;box-shadow:var(--shadow);display:flex;flex-direction:column;border-left:1px solid var(--line)}
+.dr-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 18px 12px;border-bottom:1px solid var(--line);background:var(--head-bg);color:var(--head-fg)}
+.dr-h .mono{color:#B9B2B1}
+.dr-h .btn{background:#fff;color:#0D0B0B}
+.dr-b{overflow-y:auto;padding:18px 18px calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:20px}
+.dr-b h2{font-size:30px}
+.dr-sec h4{font-family:var(--f-disp);font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;border-bottom:1px solid var(--line);padding-bottom:4px}
+dl{margin:0;display:grid;grid-template-columns:130px minmax(0,1fr);gap:7px 12px}
+dt{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);padding-top:2px}
+dd{margin:0;min-width:0;overflow-wrap:anywhere}
+@media (max-width:520px){dl{grid-template-columns:1fr}dt{padding-top:6px}}
+.edit{display:flex;flex-direction:column;gap:10px}
+.edit label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.edit textarea,.edit input,.edit select{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:7px 9px;font-size:13.5px;text-transform:none;letter-spacing:0;font-weight:400;color:var(--ink);width:100%}
+.edit textarea{min-height:76px;resize:vertical}
+.cond-box{background:var(--accent-soft);border-radius:4px;padding:8px 10px;font-size:13px}
+
+/* kpi y notas */
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.kgrid label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--ink2)}
+.kgrid input{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:7px 9px;font-family:var(--f-mono);font-size:14px;color:var(--ink);width:100%;text-transform:none;letter-spacing:0}
+.res{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+.res .big{font-family:var(--f-disp);font-size:44px;line-height:1;font-weight:700}
+.status{font-weight:600;font-size:12px;padding:2px 8px;border-radius:3px}
+.status.ok{background:var(--ok);color:var(--bg)}
+.status.mid{background:var(--warn);color:var(--bg)}
+.status.bad{background:var(--bad);color:var(--bg)}
+.status.none{background:var(--surface2);color:var(--ink2)}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.three h3{font-size:19px;margin-bottom:6px}
+.three ul{margin:0;padding-left:18px;font-size:13px;color:var(--ink2)}
+.note-row{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+.note-row:first-child{border-top:0}
+.note-row .mono{color:var(--ink2)}
+.lg{display:flex;flex-wrap:wrap;gap:6px}
+.legend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.legend-grid h3{font-size:17px;margin-bottom:8px}
+.legend-grid .lg{gap:6px}
+footer{color:var(--ink2);font-size:12px}
+@media (prefers-reduced-motion:no-preference){.drawer{animation:in .18s ease-out}@keyframes in{from{transform:translateX(24px);opacity:.4}to{transform:none;opacity:1}}}
+/* hora de publicación */
+.hr{display:inline-flex;align-items:center;gap:4px;font-family:var(--f-mono);font-size:11px;font-weight:500;color:var(--ink2);white-space:nowrap;flex:none;line-height:1.35}
+.hr svg{width:10px;height:10px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.pc .hr{margin-left:-1px}
+
+/* responsive: áreas táctiles de 44 px en celular y pantallas táctiles */
+@media (max-width:760px),(pointer:coarse){
+  button,select,input,textarea{touch-action:manipulation}
+  .tab{min-height:44px;display:inline-flex;align-items:center}
+  .btn{min-height:44px;padding:10px 16px}
+  .pc{min-height:44px}
+  .filters select,.filters input,td select,.edit select,.edit input,.kgrid input{min-height:44px}
+  td .tm,.note-row .tm{min-height:44px;display:inline-flex;align-items:center}
+}
+
+/* responsive: celular */
+@media (max-width:760px){
+  main{padding-top:16px;gap:22px}
+  .sec-h h2{font-size:24px}
+  .chip,.pl,.ev,.hr,.mono,.eyebrow,.dh,dt,.pc .d,.ag-day .dd small,.filters label,.kgrid label,.edit label{font-size:12px}
+  .sm,.sec-h p,.cond-box,.banner,.acc-card ul,.three ul{font-size:13.5px}
+  .res .big,.hero-note .big{font-size:40px}
+
+  /* piezas: primera línea con fecha, plataforma y hora; título completo debajo */
+  .pc{flex-wrap:wrap;align-items:center;gap:4px 8px;padding:8px 10px}
+  .pc .t{flex:1 1 100%;font-size:14px;white-space:normal;overflow:visible;text-overflow:clip}
+  .ag-day{grid-template-columns:54px minmax(0,1fr)}
+
+  /* filtros */
+  .filters label{flex:1 1 calc(50% - 8px);min-width:130px}
+  .filters select,.filters input{width:100%;font-size:16px}
+  .filters .btn{flex:1 1 calc(50% - 8px)}
+
+  /* campos de formulario a 16 px para que el celular no haga zoom al tocarlos */
+  .edit textarea,.edit input,.edit select,.kgrid input,td select{font-size:16px}
+  td select{width:100%;max-width:none}
+
+  /* tabla maestra: cada fila pasa a ser una tarjeta con todos sus campos */
+  .twrap{overflow:visible;border:0;background:transparent}
+  table{min-width:0;display:block}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  tbody{display:flex;flex-direction:column;gap:10px}
+  tbody tr,tbody tr:hover{display:grid;grid-template-columns:minmax(0,1fr);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+  td{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px;align-items:center;border:0;padding:5px 0;white-space:normal;min-width:0!important}
+  td::before{content:attr(data-l);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+  td[colspan]{display:block;padding:14px 0}
+  td[colspan]::before{content:none}
+  td.id,td.fe{white-space:normal}
+
+  /* detalle: ocupa toda la pantalla y se desplaza por dentro */
+  .drawer{width:100%;border-left:0;height:100vh;height:100dvh}
+  .dr-h{padding-left:14px;padding-right:14px}
+  .dr-b{padding:16px 14px calc(28px + env(safe-area-inset-bottom,0px));gap:18px;overscroll-behavior:contain}
+  .dr-b h2{font-size:26px}
+
+  /* notas */
+  .note-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+  .note-row .mono{grid-column:1 / -1}
+  .note-row[style]{grid-template-columns:minmax(0,1fr)!important}
+}
+@media (max-width:380px){
+  .filters label,.filters .btn{flex-basis:100%}
+  .stats{gap:6px}
+  .stat{padding:8px 8px}
+}
+</style>
+<header class="top"><div class="top-in"><div class="brand"><b>Will of <i>Fire</i> · Q4 2026</b><span class="sync" id="sync">Conectando…</span></div><nav class="tabs" id="tabs" aria-label="Vistas"></nav></div></header>
+<main id="view"></main><div id="dr"></div>
+<script>
+const ROWS_OCT = [
+{id:"S-01",f:"2026-10-14",h:"10:30",pl:"IG",fmt:"Stories · caja de preguntas",pil:4,acc:"A3",capa:"stories",
+ obj:"Escuchar qué dudas y mitos tiene la gente y alimentar el carrusel de mitos (O-05).",
+ aud:"Aún no practican",aud2:"Jóvenes 18–25",etapa:"Participación",
+ tema:"¿Qué mito del taekwondo quieres desmentir?",
+ concepto:"Una pregunta abierta, sin respuesta correcta, que convierte a la audiencia en fuente de contenido.",
+ gancho:"Fondo negro con texto grande: “Dilo sin miedo: ¿qué te han dicho del taekwondo que no te cuadra?”",
+ desc:"Una sola historia con sticker de preguntas, publicada a media mañana. Se responden 3 a 5 preguntas en Stories de seguimiento y el resto se guarda como banco de ideas.",
+ arte:"“¿Qué mito del taekwondo quieres desmentir?”",
+ guion:"Historia 1: sticker de preguntas. Historia 2 y 3 (mismo día, noche): respuestas elegidas, en texto o con un entrenador a cámara.",
+ copy:"No aplica (Stories).",
+ cta:"Escribe tu pregunta en el sticker.",
+ ugc:"Las preguntas se anonimizan antes de usarse en un carrusel o Reel; si se cita a alguien, se pide permiso por mensaje directo.",
+ dragon:"Ninguno",prot:"Entrenador que responde (por definir)",evento:"Intercolegiados 14–16 oct (contexto)",
+ rec:"Plantilla de Stories en negro y rojo; banco de respuestas del entrenador.",kpi:"Respuestas a Stories",cond:""},
+
+{id:"O-01",f:"2026-10-16",h:"19:00",pl:"IG",fmt:"Reel",pil:1,acc:"A1",capa:"feed",
+ obj:"Generar identificación y comentarios en quienes dudan de empezar o recuerdan su primera clase.",
+ aud:"Jóvenes 18–25",aud2:"Aún no practican",etapa:"Identificación",
+ tema:"Expectativa vs. realidad de la primera clase",
+ concepto:"La misma escena contada dos veces: la película que imaginabas y lo que pasó de verdad. El humor viene de lo reconocible, nunca de burlarse de alguien.",
+ gancho:"Corte seco: música épica de película y texto “Mi primera clase de taekwondo: lo que creía vs. lo que pasó”.",
+ desc:"Reel de 20 a 25 s con 4 contrastes rápidos. Los contrastes se arman con anécdotas reales de los estudiantes que participen; los ejemplos de abajo son solo referencia.",
+ arte:"“Expectativa” / “Realidad” (rótulos). Cierre: “¿Cuál fue la tuya?”",
+ guion:"0–3 s gancho. 3–18 s cuatro contrastes de 3–4 s (ej.: “Creí que rompería tablas” / “Aprendí a saludar y hacer la fila”). 18–25 s estudiante a cámara: “Ahora cuéntanos la tuya”.",
+ copy:"Todos llegamos con una película en la cabeza. Cuéntanos cómo fue la tuya y etiqueta a quien aún no se anima.",
+ cta:"Comenta tu “expectativa vs. realidad” y etiqueta a alguien que aún no se anima.",
+ ugc:"Los comentarios con anécdotas propias se guardan para el guion del siguiente Reel (pidiendo permiso para citarlos).",
+ dragon:"Ninguno (protagonizan los estudiantes)",prot:"3 o 4 estudiantes de 18 a 25 años, con autorización de imagen",evento:"—",
+ rec:"Grabación mié 14 oct en clase regular. Celular con trípode, música sin derechos de autor, formato de autorización firmado.",kpi:"Comentarios relevantes",cond:""},
+
+{id:"O-02",f:"2026-10-19",h:"18:00",pl:"TT",fmt:"Carrusel de fotos (o slideshow nativo)",pil:2,acc:"A2",capa:"feed",
+ obj:"Captar nuevos públicos explicando qué se trabaja en una clase y conseguir guardados.",
+ aud:"Aún no practican",aud2:"Jóvenes 18–25",etapa:"Descubrimiento",
+ tema:"Lo que se entrena en una clase: coordinación, equilibrio, agilidad, concentración",
+ concepto:"Mostrar el taekwondo como algo más que patadas, con una habilidad por lámina y una foto real de entrenamiento en cada una. Se describe lo que se practica, sin prometer efectos en la salud.",
+ gancho:"Portada: “Entrenar taekwondo no es solo patear: 4 cosas que trabajas sin darte cuenta”.",
+ desc:"6 láminas. Si TikTok no ofrece carrusel de fotos en la cuenta, se publica como slideshow de 15 a 20 s con las mismas láminas y sonido en tendencia.",
+ arte:"L1 portada. L2 “Coordinación: la patada y el giro de cadera a la vez”. L3 “Equilibrio: sostener la patada sin caerte”. L4 “Agilidad: moverte antes de que llegue el golpe”. L5 “Concentración: recordar toda la secuencia del Poomsae”. L6 “¿Cuál te cuesta más?”",
+ guion:"Una idea por lámina, máximo 12 palabras. Cierre con pregunta.",
+ copy:"Cuatro cosas que se practican en cada clase. ¿Cuál te cuesta más a ti? Guárdalo para tu primera clase.",
+ cta:"Guarda esta lista y comenta cuál te cuesta más.",
+ ugc:"Las respuestas “mi punto débil es…” alimentan la encuesta de Stories S-02.",
+ dragon:"Ninguno",prot:"Estudiantes en foto (con autorización)",evento:"—",
+ rec:"4 a 6 fotos de entrenamiento (grabar sáb 17 oct), diseño de láminas 1080 × 1350. Verificar si la cuenta tiene carrusel de fotos en TikTok.",kpi:"Guardados",cond:""},
+
+{id:"S-02",f:"2026-10-20",h:"12:30",pl:"IG",fmt:"Stories · encuesta",pil:4,acc:"A3",capa:"stories",
+ obj:"Convertir los comentarios del carrusel en datos sobre qué les cuesta más a los jóvenes.",
+ aud:"Jóvenes 18–25",aud2:"Estudiantes actuales",etapa:"Participación",
+ tema:"¿Qué te cuesta más en una clase?",
+ concepto:"Encuesta cerrada que cualquier persona puede responder en un toque, incluso sin haber entrenado.",
+ gancho:"Pregunta sobre foto de un estudiante haciendo equilibrio.",
+ desc:"Una historia con encuesta de 2 opciones por sticker, más una segunda historia con la otra pareja de opciones. Resultados se muestran a las 24 h.",
+ arte:"“¿Qué te cuesta más en una clase?”",
+ guion:"Historia 1: Equilibrio / Coordinación. Historia 2: Agilidad / Concentración. Historia 3 (24 h después): resultado con una recomendación del entrenador.",
+ copy:"No aplica (Stories).",
+ cta:"Vota y cuéntanos por qué por mensaje.",
+ ugc:"Quien responda por mensaje puede ser invitado a aparecer en un Reel (con permiso).",
+ dragon:"Ninguno",prot:"Entrenador para el consejo final",evento:"—",
+ rec:"Foto del carrusel O-02; plantilla de encuesta.",kpi:"Participación en encuestas",cond:""},
+
+{id:"O-03",f:"2026-10-21",h:"12:00",pl:"IG",fmt:"Carrusel de fotos",pil:6,acc:"",capa:"feed",
+ obj:"Reconocer a los deportistas y mostrar la vida competitiva del club.",
+ aud:"Estudiantes actuales",aud2:"Padres y familias",etapa:"Confianza",
+ tema:"De los entrenamientos a los Juegos Intercolegiados",
+ concepto:"Una foto por deportista con una frase suya sobre la experiencia. Solo se incluyen resultados oficiales ya confirmados.",
+ gancho:"Portada: “Entrenaron meses para tres días” (ajustar a lo real).",
+ desc:"Carrusel de 6 a 8 imágenes con nombre, modalidad y una frase de cada deportista. Sin ranking si no está oficializado.",
+ arte:"L1 portada. L2–L7 foto + nombre + frase. L8 “Gracias por representarnos”.",
+ guion:"Frases recogidas por mensaje o audio (máximo 15 palabras cada una).",
+ copy:"Del dojang a la competencia. Gracias a quienes nos representaron. Cuéntales en comentarios qué te pareció su esfuerzo.",
+ cta:"Felicítalos en comentarios.",
+ ugc:"Las familias etiquetan sus propias fotos de los Juegos.",
+ dragon:"Do-jeon (retos y competencia)",prot:"Deportistas que compitan (por confirmar)",evento:"Juegos Intercolegiados, 14–16 oct",
+ rec:"Fotos del evento, frases de los deportistas, autorizaciones. Si no participa el club, reemplazar por otra pieza de Comunidad con material ya grabado.",kpi:"Comentarios relevantes",
+ cond:"Se publica solo si deportistas del club participaron en los Juegos Intercolegiados."},
+
+{id:"S-03",f:"2026-10-23",h:"18:00",pl:"IG",fmt:"Stories · cuestionario",pil:2,acc:"A3",capa:"stories",
+ obj:"Probar qué mito genera más reacción antes de publicar el carrusel O-05.",
+ aud:"Aún no practican",aud2:"Jóvenes 18–25",etapa:"Participación",
+ tema:"Verdadero o falso: el taekwondo es solo patadas",
+ concepto:"Cuestionario de 3 preguntas con respuesta reveladora, pensado para aprender algo en 10 segundos.",
+ gancho:"“Verdadero o falso” con una patada congelada en la imagen.",
+ desc:"Tres historias de cuestionario con la respuesta correcta mostrada de inmediato. El porcentaje de aciertos se usa como dato en el carrusel solo si es real.",
+ arte:"P1 “El taekwondo es solo patadas” (Falso). P2 “Se necesita ser muy flexible para empezar” (por validar con el entrenador). P3 “El Poomsae es parte del taekwondo” (Verdadero).",
+ guion:"Cada historia: pregunta, dos opciones, explicación de una línea.",
+ copy:"No aplica (Stories).",
+ cta:"Responde y mándale el cuestionario a un amigo.",
+ ugc:"Quien comparta el cuestionario puede etiquetar al club; se reenvían las más creativas.",
+ dragon:"Ninguno",prot:"Entrenador valida respuestas",evento:"—",
+ rec:"Validar las respuestas con el entrenador antes de publicar.",kpi:"Participación en encuestas",cond:""},
+
+{id:"O-04",f:"2026-10-23",h:"13:00",pl:"FB",fmt:"Álbum de fotos",pil:3,acc:"",capa:"feed",
+ obj:"Mostrar a las familias el ambiente del campeonato interno y generar comentarios y etiquetas.",
+ aud:"Padres y familias",aud2:"Estudiantes actuales",etapa:"Confianza",
+ tema:"Campeonato interno: así se ha vivido",
+ concepto:"Álbum con pies de foto cálidos que cuentan el saludo, el combate y el abrazo posterior, para que las familias vean los valores en acción.",
+ gancho:"Título del álbum: “Campeonato interno 2026: lo que no se ve en el marcador”.",
+ desc:"10 a 15 fotos con pie de foto. No se publica clasificación mientras el campeonato no esté cerrado oficialmente.",
+ arte:"Portada cuadrada 1080 × 1080: “Campeonato interno 2026”.",
+ guion:"Orden de las fotos: llegada, calentamiento, saludo, combate, abrazo, familias.",
+ copy:"48 deportistas, un mismo respeto por el rival. Etiqueta a tu deportista y cuéntanos qué fue lo mejor de verlo competir.",
+ cta:"Etiqueta a tu deportista y cuéntanos qué fue lo mejor.",
+ ugc:"Las familias comparten sus fotos en comentarios y se suman al álbum con permiso.",
+ dragon:"Dugeun (valores y pertenencia)",prot:"Deportistas del campeonato (con autorización de las familias)",evento:"Campeonato interno (inició el 1 oct)",
+ rec:"Fotos de los combates y del saludo. Confirmar si hay fotógrafo en el campeonato.",kpi:"Comentarios relevantes",
+ cond:"Depende de que existan fotos autorizadas del campeonato."},
+
+{id:"O-05",f:"2026-10-26",h:"18:00",pl:"TT",fmt:"Carrusel de fotos (o slideshow nativo)",pil:2,acc:"A2",capa:"feed",
+ obj:"Derribar barreras de entrada con mitos reales de la audiencia y conseguir guardados.",
+ aud:"Aún no practican",aud2:"Jóvenes 18–25",etapa:"Descubrimiento",
+ tema:"3 mitos del taekwondo",
+ concepto:"Cada lámina enfrenta un mito con su aclaración. Los mitos finales salen de las preguntas de S-01 y S-03; los de abajo son candidatos.",
+ gancho:"Portada: “3 mitos del taekwondo que dejas de creer en 20 segundos”.",
+ desc:"5 láminas: portada, mito 1, mito 2, mito 3, cierre. Si faltan preguntas reales, se usan los candidatos validados por el entrenador.",
+ arte:"Candidatos: “Es solo patear” / “Hay que ser flexible para empezar” / “Es solo para niños”. Cada uno con “Mito” tachado y “Realidad” en rojo.",
+ guion:"Una frase de mito, una de realidad (máximo 15 palabras). Cierre: “¿Qué mito te dijeron a ti?”",
+ copy:"Tres cosas que se dicen del taekwondo y no son así. ¿Cuál te habían dicho? Guárdalo y mándaselo a quien lo creía.",
+ cta:"Comenta el mito que más has escuchado.",
+ ugc:"Los mitos nuevos en comentarios alimentan un segundo carrusel en diciembre.",
+ dragon:"Ninguno",prot:"Fotos de estudiantes de distintas edades (con autorización)",evento:"—",
+ rec:"Respuestas de S-01 y S-03, validación del entrenador, diseño 1080 × 1350.",kpi:"Guardados",cond:""},
+
+{id:"O-06",f:"2026-10-28",h:"19:00",pl:"IG",fmt:"Vlog · Reel largo",pil:3,acc:"A4",capa:"feed",
+ obj:"Mostrar la calidez del espacio y la personalidad de los jóvenes a quienes están pensando en entrar.",
+ aud:"Aún no practican",aud2:"Jóvenes 18–25",etapa:"Confianza",
+ tema:"Vlog de octubre: un sábado en Will of Fire",
+ concepto:"Un joven del club lleva a la cámara por su sábado de entrenamiento, con voz en off conversacional y momentos espontáneos. Versión de Instagram más calmada y con más testimonio.",
+ gancho:"A cámara, sin saludo largo: “Vengan, les muestro cómo es un sábado en Will of Fire”.",
+ desc:"60 a 90 s. Escenas: llegada, saludo, calentamiento, clase, risas entre ejercicios, 2 testimonios breves y cierre.",
+ arte:"Rótulos: “Llegada”, “Clase”, “Lo que no se ve”. Cierre: “Un sábado cualquiera”.",
+ guion:"0–3 s gancho. 3–15 s llegada y saludo. 15–40 s calentamiento y clase. 40–60 s momentos espontáneos. 60–80 s testimonios (preguntas abajo). 80–90 s cierre y CTA. Preguntas para los participantes: ¿qué fue lo más difícil de tu primer mes? ¿Qué le dirías a alguien que quiere empezar? ¿Qué te sorprendió del club?",
+ copy:"Un sábado con nosotros, sin guion. Si quieres conocer horarios y grupos, escríbenos por mensaje.",
+ cta:"Comenta qué día entrenas tú, o escríbenos para conocer horarios y grupos.",
+ ugc:"Se invita a otros estudiantes a proponer la escena del vlog de noviembre.",
+ dragon:"Dugeun (aparición breve al cierre como sello)",prot:"1 presentador joven y 3 estudiantes para testimonios",evento:"—",
+ rec:"Grabación sáb 24 oct (2 cámaras o celular y micrófono de solapa), autorizaciones, música sin derechos.",kpi:"Comentarios relevantes",cond:""},
+
+{id:"O-07",f:"2026-10-30",h:"21:00",pl:"TT",fmt:"Vlog · video corto",pil:1,acc:"A4",capa:"feed",
+ obj:"Descubrimiento de la comunidad en TikTok con un montaje más rápido y directo.",
+ aud:"Jóvenes 18–25",aud2:"Aún no practican",etapa:"Descubrimiento",
+ tema:"Vlog de octubre, versión TikTok",
+ concepto:"Mismo sábado, otra edición: arranca por el momento más inesperado, usa texto en primera persona y cortes cada 2 a 3 s.",
+ gancho:"Primer plano del momento más gracioso del sábado con texto: “POV: tu primer sábado en el dojang”.",
+ desc:"30 a 45 s. Se descarta la secuencia cronológica: gancho, 3 escenas rápidas, un testimonio de una frase y cierre con pregunta.",
+ arte:"“POV: tu primer sábado en el dojang”. Subtítulos grandes sobre cada corte.",
+ guion:"0–3 s momento inesperado. 3–25 s tres escenas en ritmo rápido. 25–35 s testimonio de una frase. 35–45 s pregunta final.",
+ copy:"Si tu sábado fuera así, ¿lo cambiarías? Cuéntanos tu plan favorito de fin de semana.",
+ cta:"Comenta tu plan de sábado ideal.",
+ ugc:"Se invita a responder con un video propio de “mi sábado”.",
+ dragon:"Ninguno",prot:"Los mismos participantes de O-06",evento:"—",
+ rec:"Material del sábado 24 oct, edición vertical distinta, sonido en tendencia pertinente (revisar derechos).",kpi:"Comentarios relevantes",cond:""},
+
+{id:"S-04",f:"2026-10-31",h:"10:00",pl:"IG",fmt:"Stories · encuesta",pil:1,acc:"A3",capa:"stories",
+ obj:"Sumar un momento lúdico de Halloween que invite a responder sin presión.",
+ aud:"Jóvenes 18–25",aud2:"Estudiantes actuales",etapa:"Participación",
+ tema:"¿Con qué disfraz vendrías a entrenar?",
+ concepto:"Encuesta divertida que se vincula con lo que haga el club ese día.",
+ gancho:"Dobok con un accesorio de Halloween.",
+ desc:"Una historia con encuesta y una de seguimiento con las respuestas más creativas.",
+ arte:"“¿Con qué disfraz vendrías a entrenar?”",
+ guion:"Historia 1: encuesta con 4 opciones. Historia 2: respuestas por mensaje (con permiso).",
+ copy:"No aplica (Stories).",
+ cta:"Vota y cuéntanos tu disfraz por mensaje.",
+ ugc:"Fotos de disfraces enviadas por mensaje se repostean con permiso.",
+ dragon:"Ninguno",prot:"Estudiantes (por confirmar)",evento:"Halloween, 31 oct",
+ rec:"Plantilla de encuesta. Opciones: Dobok clásico / Superhéroe / Personaje de anime / Me quedo con mi dobok.",kpi:"Participación en encuestas",
+ cond:"Halloween solo entra si encaja con las actividades reales del club."},
+
+{id:"O-08",f:"2026-10-31",h:"19:00",pl:"IG",fmt:"Reel",pil:1,acc:"A1",capa:"feed",
+ obj:"Aprovechar la fecha para un contenido de entretenimiento compartible.",
+ aud:"Jóvenes 18–25",aud2:"Estudiantes actuales",etapa:"Identificación",
+ tema:"Halloween en el dojang",
+ concepto:"Estudiantes con disfraces ligeros sobre el dobok hacen la misma secuencia de saludo y patada, y la cámara muestra quién se la toma más en serio.",
+ gancho:"Plano frontal de la fila con un disfraz fuera de lugar y el texto “Cuando el sensei dijo ‘vengan disfrazados’”.",
+ desc:"15 a 20 s. Se publica solo si hay clase o actividad el sábado 31 con disfraces permitidos. Plan B: publicar el domingo 1 nov.",
+ arte:"“Cuando el sensei dijo ‘vengan disfrazados’”",
+ guion:"0–3 s gancho. 3–15 s tres reacciones y una patada con disfraz. 15–20 s cierre con pregunta.",
+ copy:"Hay disfraces que no están hechos para patear. ¿Cuál harías tú?",
+ cta:"Comenta con qué disfraz vendrías a entrenar.",
+ ugc:"Se invita a subir su disfraz con el hashtag del club (por definir).",
+ dragon:"Ninguno",prot:"Estudiantes con disfraz (con autorización)",evento:"Halloween, 31 oct",
+ rec:"Grabación sáb 31 oct durante la clase y edición rápida el mismo día.",kpi:"Compartidos",
+ cond:"Solo si el club hace actividad de Halloween; si no, se omite."}
+];
+const ROWS_NOV = [
+{id:"N-01",f:"2026-11-04",h:"19:00",pl:"IG",fmt:"Reel (diseño aprobado + voz de estudiante)",pil:5,acc:"",capa:"feed",
+ obj:"Dar identidad a la perseverancia y generar expectativa por el Examen de Ascenso 61.",
+ aud:"Estudiantes actuales",aud2:"Padres y familias",etapa:"Fidelización",
+ tema:"Suyang y la perseverancia rumbo al Examen 61",
+ concepto:"Suyang presenta la perseverancia con consejos reales de estudiantes que ya pasaron un examen, sin inventar rasgos del personaje fuera de su diseño aprobado.",
+ gancho:"“Examen de Ascenso 61: faltan 3 días y Suyang tiene algo que decirte”.",
+ desc:"Reel de 25 a 30 s. Alterna imagen de Suyang con 3 consejos de estudiantes (voz y rostro) y cierra con cuenta regresiva.",
+ arte:"“Examen de Ascenso 61 · 7 y 8 de noviembre”. Subtítulos con cada consejo.",
+ guion:"0–3 s gancho. 3–10 s Suyang se presenta como la perseverancia (texto sugerido, validar tono). 10–22 s tres consejos de estudiantes. 22–30 s cuenta regresiva y pregunta.",
+ copy:"Presentamos a Suyang, la perseverancia del club. Para quien presenta examen este fin de semana: ¿qué consejo le darías?",
+ cta:"Déjale un consejo a quien presenta examen.",
+ ugc:"Los consejos en comentarios se leen en Stories el sábado (S-05).",
+ dragon:"Suyang (protagonista)",prot:"3 estudiantes con experiencia en exámenes",evento:"Examen de Ascenso 61, 7 y 8 nov",
+ rec:"Diseño aprobado de Suyang, grabación mié 28 oct o sáb 31 oct de los consejos, subtítulos.",kpi:"Comentarios relevantes",
+ cond:"Verificar si Suyang ya fue presentada en octubre; si ya, cambiar a una historia de perseverancia."},
+
+{id:"N-02",f:"2026-11-06",h:"13:00",pl:"FB",fmt:"Publicación informativa (1080 × 1080)",pil:8,acc:"",capa:"feed",
+ obj:"Informar a las familias con claridad y reducir consultas repetidas.",
+ aud:"Padres y familias",aud2:"Estudiantes actuales",etapa:"Confianza",
+ tema:"Examen de Ascenso 61: lo que las familias necesitan saber",
+ concepto:"Pieza práctica con fechas, qué esperar y a quién escribir. Tono sereno para disminuir nervios.",
+ gancho:"“Examen de Ascenso 61: todo lo que necesitas saber en una imagen”.",
+ desc:"Imagen cuadrada con datos esenciales y texto breve en el caption. Los datos sin confirmar quedan entre corchetes hasta tener el dato.",
+ arte:"“Examen de Ascenso 61 · 7 y 8 de noviembre · Horario: [por confirmar] · Lugar: [por confirmar] · Qué traer: [por confirmar]”",
+ guion:"No aplica.",
+ copy:"El 7 y 8 de noviembre es el Examen de Ascenso 61. Aquí está lo que necesitas saber. Si tienes dudas, escríbenos por mensaje.",
+ cta:"Escríbenos por mensaje si tienes dudas.",
+ ugc:"No aplica.",
+ dragon:"Sikgu (relación con las familias)",prot:"No aplica",evento:"Examen de Ascenso 61, 7 y 8 nov",
+ rec:"Confirmar horario, lugar y lista de materiales con la dirección del club. Diseño 1080 × 1080.",kpi:"Consultas por mensaje",
+ cond:"Faltan horario, lugar y requisitos del examen."},
+
+{id:"S-05",f:"2026-11-07",h:"08:00",pl:"IG",fmt:"Stories · caja de mensajes",pil:6,acc:"A3",capa:"stories",
+ obj:"Acompañar en vivo a quienes presentan examen y mostrar el ambiente de comunidad.",
+ aud:"Estudiantes actuales",aud2:"Padres y familias",etapa:"Participación",
+ tema:"Escríbele un ánimo a quien presenta examen hoy",
+ concepto:"Caja de mensajes de apoyo, leída por el equipo a lo largo del día.",
+ gancho:"“Hoy presentan examen. Déjales un mensaje que puedan leer antes de entrar”.",
+ desc:"Una historia con sticker de preguntas y 3 a 5 historias con mensajes y fotos del día (con autorización).",
+ arte:"“Escríbele un ánimo a quien presenta examen hoy”",
+ guion:"Historia 1 caja de mensajes. Historias 2 a 5 mensajes elegidos y escenas del examen.",
+ copy:"No aplica (Stories).",
+ cta:"Escribe tu mensaje de ánimo.",
+ ugc:"Los mejores mensajes se guardan en destacados “Examen 61”, con permiso de quien los escribió.",
+ dragon:"Suyang",prot:"Estudiantes que presentan examen",evento:"Examen de Ascenso 61, 7 y 8 nov",
+ rec:"Persona asignada a Stories durante el examen. El sábado es día de grabación.",kpi:"Respuestas a Stories",
+ cond:"Depende de que el examen se realice en la fecha informada."},
+
+{id:"N-03",f:"2026-11-08",h:"12:00",pl:"IG",fmt:"Carrusel de fotos",pil:6,acc:"",capa:"feed",
+ obj:"Reconocer los logros del examen y fortalecer la pertenencia.",
+ aud:"Estudiantes actuales",aud2:"Padres y familias",etapa:"Fidelización",
+ tema:"Nuevos cinturones, nuevos retos",
+ concepto:"Foto de cada estudiante que asciende con su nuevo cinturón, sin tablas de notas. Se celebra el proceso.",
+ gancho:"Portada: “Examen de Ascenso 61: gracias por el esfuerzo”.",
+ desc:"Carrusel de hasta 10 fotos. Solo se publican ascensos confirmados por la dirección y con autorización de las familias.",
+ arte:"Portada y fotos con nombre y cinturón alcanzado.",
+ guion:"Una frase del estudiante por foto si existe; si no, solo nombre y cinturón.",
+ copy:"Cada cinturón empieza con una decisión. Felicitaciones a quienes ascendieron en el Examen 61. Cuéntales cuál fue tu primer ascenso.",
+ cta:"Cuéntanos tu primer ascenso en comentarios.",
+ ugc:"Familias etiquetan sus fotos del examen.",
+ dragon:"Suyang",prot:"Estudiantes que ascienden",evento:"Examen de Ascenso 61, 7 y 8 nov",
+ rec:"Fotos del examen, lista oficial de ascensos, autorizaciones.",kpi:"Comentarios relevantes",
+ cond:"Se publica cuando la dirección confirme los resultados."},
+
+{id:"N-04",f:"2026-11-09",h:"18:00",pl:"TT",fmt:"Carrusel de fotos (o slideshow nativo)",pil:2,acc:"A2",capa:"feed",
+ obj:"Explicar el sistema de cinturones a quien no lo conoce y conseguir guardados.",
+ aud:"Aún no practican",aud2:"Jóvenes 18–25",etapa:"Descubrimiento",
+ tema:"Del cinturón blanco al negro: qué hay detrás de cada color",
+ concepto:"Un recorrido por los colores usando las categorías reales del club. El significado de cada color varía entre escuelas, así que solo se publica el que valide el maestro.",
+ gancho:"Portada: “Del blanco al negro: lo que hay detrás de cada color”.",
+ desc:"6 a 8 láminas según los cinturones del club. Cada una con color, nombre y una idea breve.",
+ arte:"Una lámina por grupo de cinturones, con el color a pantalla completa y texto corto.",
+ guion:"Datos por validar con el maestro antes del diseño.",
+ copy:"Cada color cuenta un tramo del camino. ¿En qué cinturón estás tú?",
+ cta:"Comenta tu cinturón actual.",
+ ugc:"Los comentarios arman un mapa de cinturones de la comunidad para una pieza futura.",
+ dragon:"Suyang (cinturones y exámenes)",prot:"Fotos de cinturones y estudiantes",evento:"Después del Examen 61",
+ rec:"Validación del maestro, fotos de cinturones, diseño 1080 × 1350.",kpi:"Guardados",
+ cond:"Los significados de cada color deben validarse con el maestro."},
+
+{id:"S-06",f:"2026-11-09",h:"12:30",pl:"IG",fmt:"Stories · caja de preguntas",pil:4,acc:"A3",capa:"stories",
+ obj:"Recoger frases reales para el Reel de UGC del viernes.",
+ aud:"Estudiantes actuales",aud2:"Jóvenes 18–25",etapa:"Participación",
+ tema:"Solo entiende quien entrena taekwondo que…",
+ concepto:"Completar la frase con una experiencia reconocible.",
+ gancho:"“Completa la frase: Solo entiende quien entrena taekwondo que…”",
+ desc:"Una historia con sticker de preguntas, activa hasta el miércoles. Se seleccionan 5 respuestas para el Reel N-06.",
+ arte:"“Solo entiende quien entrena taekwondo que…”",
+ guion:"Historia 1 pregunta. Historia 2 (miércoles) adelanto de las respuestas elegidas.",
+ copy:"No aplica (Stories).",
+ cta:"Completa la frase.",
+ ugc:"Se pide permiso para usar cada frase y se cita sin nombre si la persona lo prefiere.",
+ dragon:"Ninguno",prot:"Comunidad",evento:"—",
+ rec:"Plantilla de Stories, lista de respuestas con permiso.",kpi:"Participación UGC",cond:""},
+
+{id:"N-05",f:"2026-11-11",h:"12:00",pl:"IG",fmt:"Carrusel de ilustraciones",pil:5,acc:"",capa:"feed",
+ obj:"Explicar los valores del taekwondo con la Familia Dragon y generar guardados.",
+ aud:"Estudiantes actuales",aud2:"Padres y familias",etapa:"Confianza",
+ tema:"Los 5 principios del taekwondo según la Familia Dragon",
+ concepto:"Seichi presenta los cinco principios y cada dragón aparece con el que le corresponde. Se usan solo los diseños aprobados.",
+ gancho:"Portada: “Cinco principios, cinco dragones”.",
+ desc:"Carrusel de 7 láminas: portada, cortesía, integridad, perseverancia, autocontrol, espíritu indomable y cierre. El dragón del último principio debe confirmarse.",
+ arte:"L2 “Cortesía (Ye Ui): Sikgu”. L3 “Integridad (Yom Chi): Dugeun”. L4 “Perseverancia: Suyang”. L5 “Autocontrol: Seichi”. L6 “Espíritu indomable: [dragón por confirmar]”.",
+ guion:"Cada lámina: principio, ejemplo cotidiano y dragón asociado.",
+ copy:"Los cinco principios que guían cada clase, explicados por la Familia Dragon. ¿Cuál es el que más te toca vivir?",
+ cta:"Comenta el principio que más practicas y guarda este carrusel.",
+ ugc:"Los comentarios con ejemplos reales se reutilizan en Stories.",
+ dragon:"Seichi (protagonista) y los demás dragones",prot:"Diseños aprobados de la Familia Dragon",evento:"—",
+ rec:"Ilustraciones aprobadas, textos validados por el maestro, formato 1080 × 1350.",kpi:"Guardados",
+ cond:"Confirmar qué dragón representa el espíritu indomable."},
+
+{id:"N-06",f:"2026-11-13",h:"19:00",pl:"IG",fmt:"Reel",pil:4,acc:"A1",capa:"feed",
+ obj:"Convertir las respuestas de la comunidad en un Reel compartible.",
+ aud:"Jóvenes 18–25",aud2:"Estudiantes actuales",etapa:"Participación",
+ tema:"Solo entiende quien entrena…",
+ concepto:"Escenas cortas que dramatizan las respuestas elegidas en S-06, con crédito a quien las escribió si lo permite.",
+ gancho:"“Solo entiende quien entrena que…” con corte rápido a la primera escena.",
+ desc:"20 a 25 s con 4 o 5 situaciones reconocibles. Las frases salen de la comunidad, no del equipo.",
+ arte:"Una línea de texto por escena y “Gracias por las ideas” al final.",
+ guion:"0–3 s gancho. 3–20 s cuatro escenas de 4 s. 20–25 s cierre con pregunta.",
+ copy:"Ustedes nos dieron las frases, nosotros las actuamos. ¿Cuál es la tuya?",
+ cta:"Comenta tu frase y etiqueta a quien la entienda.",
+ ugc:"Los tres mejores comentarios se dramatizan en el siguiente Reel.",
+ dragon:"Ninguno",prot:"3 o 4 estudiantes de 18 a 25 años",evento:"—",
+ rec:"Grabación mié 11 nov, respuestas de S-06 elegidas, autorizaciones.",kpi:"Participación UGC",cond:""},
+
+{id:"N-07",f:"2026-11-18",h:"19:00",pl:"IG",fmt:"Vlog · Reel largo",pil:3,acc:"A4",capa:"feed",
+ obj:"Mostrar la preparación y el ánimo del club antes de un evento grande.",
+ aud:"Aún no practican",aud2:"Jóvenes 18–25",etapa:"Confianza",
+ tema:"Vlog de noviembre: la semana antes de The Big Game",
+ concepto:"Tres estudiantes cuentan en primera persona cómo se preparan, qué los emociona y qué los pone nerviosos. El tono se ajusta al formato real de The Big Game.",
+ gancho:"A cámara: “Faltan cuatro días para The Big Game y esto es lo que pasa en el club”.",
+ desc:"60 a 90 s. Escenas de entrenamiento, charlas informales, preparativos y testimonios.",
+ arte:"Rótulos: “Día 1”, “Día 2”, “Día 3”. Cierre: “Nos vemos en The Big Game”.",
+ guion:"0–3 s gancho. 3–30 s preparativos. 30–60 s conversaciones espontáneas. 60–80 s testimonios (preguntas abajo). 80–90 s cierre. Preguntas: ¿qué te emociona más? ¿Qué te da nervios? ¿Cómo te preparas? ¿A quién quieres ver en acción?",
+ copy:"Una semana en el club antes de The Big Game. Si quieres venir a conocernos, escríbenos por mensaje.",
+ cta:"Comenta a quién quieres ver en The Big Game.",
+ ugc:"Se invita a subir su propia preparación en Stories con el hashtag del club (por definir).",
+ dragon:"Do-jeon (competencia) en cameo",prot:"3 estudiantes y 1 entrenador",evento:"The Big Game, 22 nov",
+ rec:"Grabación sáb 14 nov, micrófono de solapa, autorizaciones.",kpi:"Comentarios relevantes",
+ cond:"Ajustar el tono cuando se confirme el formato de The Big Game."},
+
+{id:"N-08",f:"2026-11-20",h:"21:00",pl:"TT",fmt:"Vlog · video corto",pil:1,acc:"A4",capa:"feed",
+ obj:"Atraer a nuevos públicos con una edición rápida del mismo vlog.",
+ aud:"Jóvenes 18–25",aud2:"Aún no practican",etapa:"Descubrimiento",
+ tema:"Vlog de noviembre, versión TikTok: 48 horas para The Big Game",
+ concepto:"Cuenta regresiva con texto en primera persona y cortes cada 2 s. Empieza por la escena más nerviosa o divertida.",
+ gancho:"Plano de un estudiante que dice “No dormí nada” con texto “POV: 48 horas para The Big Game”.",
+ desc:"30 a 45 s. Gancho, 3 escenas de preparación, un testimonio de una frase y cierre con pregunta.",
+ arte:"“POV: 48 horas para The Big Game”",
+ guion:"0–3 s gancho. 3–28 s tres escenas. 28–38 s testimonio. 38–45 s pregunta.",
+ copy:"Esto es lo que pasa cuando falta nada para The Big Game. ¿Tú qué sientes antes de algo grande?",
+ cta:"Cuéntanos qué sientes antes de algo grande.",
+ ugc:"Respuestas en video como duetos, con permiso.",
+ dragon:"Ninguno",prot:"Los mismos participantes de N-07",evento:"The Big Game, 22 nov",
+ rec:"Material del sábado 14 nov, edición vertical distinta.",kpi:"Comentarios relevantes",cond:""},
+
+{id:"S-07",f:"2026-11-21",h:"18:00",pl:"IG",fmt:"Stories · encuesta",pil:6,acc:"A3",capa:"stories",
+ obj:"Crear expectativa en la víspera de The Big Game sin pedir elegir bando.",
+ aud:"Jóvenes 18–25",aud2:"Estudiantes actuales",etapa:"Participación",
+ tema:"¿Qué esperas más de The Big Game?",
+ concepto:"Encuesta de ánimo que suma a todos los asistentes.",
+ gancho:"Foto de la preparación con la pregunta en grande.",
+ desc:"Una historia con encuesta y otra con cuenta regresiva y datos prácticos (si están confirmados).",
+ arte:"“¿Qué esperas más de The Big Game?”",
+ guion:"Historia 1: encuesta de 4 opciones. Historia 2: cuenta regresiva.",
+ copy:"No aplica (Stories).",
+ cta:"Vota y cuéntanos qué más esperas.",
+ ugc:"Se anima a compartir sus fotos del día siguiente.",
+ dragon:"Ninguno",prot:"Comunidad",evento:"The Big Game, 22 nov",
+ rec:"Opciones: Ver a mis compañeros en acción / El ambiente / Compartir con el club / No me lo pierdo por nada.",kpi:"Participación en encuestas",cond:""},
+
+{id:"N-09",f:"2026-11-22",h:"20:00",pl:"IG",fmt:"Reel de evento",pil:6,acc:"",capa:"feed",
+ obj:"Dar visibilidad al evento y reconocer la participación.",
+ aud:"Estudiantes actuales",aud2:"Jóvenes 18–25",etapa:"Confianza",
+ tema:"The Big Game: mejores momentos del día",
+ concepto:"Resumen ágil del evento con música, texto mínimo y énfasis en las personas más que en el marcador.",
+ gancho:"El momento más emocionante del día en los primeros 3 s.",
+ desc:"15 a 20 s publicado la misma noche, más Stories en vivo durante el día. Los resultados solo se publican si son oficiales.",
+ arte:"“The Big Game · [fecha y lugar por confirmar]”",
+ guion:"0–3 s gancho. 3–17 s seis momentos de 2 s. 17–20 s cierre y agradecimiento.",
+ copy:"Gracias por vivir The Big Game con nosotros. Etiqueta tu mejor momento.",
+ cta:"Etiqueta tu mejor momento del día.",
+ ugc:"Fotos y videos de las familias reposteados con permiso.",
+ dragon:"Do-jeon",prot:"Participantes y comunidad",evento:"The Big Game, 22 nov",
+ rec:"Cobertura del evento (domingo: excepción a los días de grabación; confirmar quién graba), edición rápida esa noche.",kpi:"Compartidos",
+ cond:"Faltan los detalles del evento (formato, lugar y horario)."},
+
+{id:"N-10",f:"2026-11-23",h:"13:00",pl:"FB",fmt:"Álbum de fotos",pil:3,acc:"",capa:"feed",
+ obj:"Dar a las familias las fotos del evento y generar etiquetas y comentarios.",
+ aud:"Padres y familias",aud2:"Estudiantes actuales",etapa:"Confianza",
+ tema:"The Big Game: álbum para las familias",
+ concepto:"Álbum con pies de foto cálidos y nombres propios. No es copia del Reel.",
+ gancho:"Título: “The Big Game: busca a tu deportista”.",
+ desc:"15 a 20 fotos organizadas por momentos del día.",
+ arte:"Portada 1080 × 1080: “The Big Game”.",
+ guion:"Orden por momentos: llegada, calentamiento, evento, cierre.",
+ copy:"Gracias, familias, por acompañarnos en The Big Game. Etiqueta a tu deportista y comparte tu foto favorita.",
+ cta:"Etiqueta a tu deportista.",
+ ugc:"Fotos de las familias en comentarios, sumadas al álbum con permiso.",
+ dragon:"Sikgu (familias)",prot:"Comunidad del club",evento:"The Big Game, 22 nov",
+ rec:"Fotos del evento con autorización.",kpi:"Comentarios relevantes",
+ cond:"Depende del material fotográfico del evento."},
+
+{id:"N-11",f:"2026-11-25",h:"12:00",pl:"IG",fmt:"Carrusel de fotos",pil:7,acc:"",capa:"feed",
+ obj:"Facilitar el primer contacto con quien quiere empezar, sin tono de anuncio.",
+ aud:"Aún no practican",aud2:"Jóvenes 18–25",etapa:"Conversión",
+ tema:"Tu primera clase: lo que pasa de verdad",
+ concepto:"Una lámina por momento de la primera clase, con fotos reales y lenguaje de quien ya pasó por ahí.",
+ gancho:"Portada: “Tu primera clase, minuto a minuto”.",
+ desc:"7 láminas: llegada, saludo, calentamiento, primera técnica, práctica, cierre y cómo escribirnos.",
+ arte:"Última lámina: “Escríbenos para conocer horarios y grupos” (horarios por confirmar).",
+ guion:"Cada lámina con un momento y una frase tranquilizadora.",
+ copy:"Si llevas tiempo pensando en probar, así es una primera clase. Escríbenos y te contamos horarios y grupos.",
+ cta:"Escríbenos por mensaje para conocer horarios y grupos.",
+ ugc:"Estudiantes comentan cómo fue su primera clase.",
+ dragon:"Sikgu (información y contacto, en la lámina final)",prot:"Estudiantes en foto",evento:"Después del Big Game",
+ rec:"Fotos de una primera clase real (grabar mié 18 nov), datos de horarios y grupos confirmados.",kpi:"Consultas sobre clases",
+ cond:"Faltan horarios y grupos para publicar la lámina final."},
+
+{id:"N-12",f:"2026-11-29",h:"19:00",pl:"IG",fmt:"Reel",pil:3,acc:"",capa:"feed",
+ obj:"Agradecer y fortalecer la pertenencia al cierre del año.",
+ aud:"Estudiantes actuales",aud2:"Padres y familias",etapa:"Fidelización",
+ tema:"Clausura 2026: gracias por el año",
+ concepto:"Dugeun agradece en nombre del club, con imágenes del año y del evento de clausura.",
+ gancho:"“Terminamos el año como empezamos: juntos”.",
+ desc:"20 a 30 s con imágenes del evento. Sin ranking ni premios si no son oficiales.",
+ arte:"“Clausura 2026” sobre fondo negro con rojo.",
+ guion:"0–3 s gancho. 3–25 s imágenes del evento. 25–30 s agradecimiento.",
+ copy:"Gracias por entrenar, acompañar y crecer con nosotros este año. Cuéntanos en una frase qué te llevas.",
+ cta:"Déjanos en comentarios lo que te llevas del año.",
+ ugc:"Las frases se recopilan para la retrospectiva de diciembre.",
+ dragon:"Dugeun (protagonista)",prot:"Comunidad del club",evento:"Clausura, domingo 29 nov",
+ rec:"Material del evento, música sin derechos.",kpi:"Comentarios relevantes",
+ cond:"Faltan detalles del evento de clausura."},
+
+{id:"N-13",f:"2026-11-30",h:"18:00",pl:"TT",fmt:"Carrusel de fotos (o slideshow nativo)",pil:2,acc:"A2",capa:"feed",
+ obj:"Explicar dos caras del taekwondo y captar a practicantes externos y curiosos.",
+ aud:"Practicantes externos",aud2:"Aún no practican",etapa:"Descubrimiento",
+ tema:"Poomsae o combate: ¿cuál es para ti?",
+ concepto:"Comparación visual, lámina por lámina, con definiciones validadas por el entrenador.",
+ gancho:"Portada: “Poomsae o combate: ¿cuál es para ti?”",
+ desc:"6 láminas: portada, qué es el Poomsae, qué es el combate, qué se entrena en cada uno, cuál elegir si empiezas y cierre.",
+ arte:"Texto por lámina, máximo 14 palabras.",
+ guion:"Definiciones breves validadas con el entrenador.",
+ copy:"Dos caminos dentro del mismo deporte. ¿Cuál te llama más?",
+ cta:"Comenta si eres equipo Poomsae o equipo combate.",
+ ugc:"El resultado de la encuesta S-08 se muestra en comentarios.",
+ dragon:"Do-jeon (combate y Poomsae)",prot:"Fotos de entrenamiento",evento:"—",
+ rec:"Definiciones validadas, fotos de ambos entrenamientos.",kpi:"Guardados",cond:""}
+];
+const ROWS_DEC = [
+{id:"S-08",f:"2026-12-01",h:"12:30",pl:"IG",fmt:"Stories · encuesta",pil:4,acc:"A3",capa:"stories",
+ obj:"Medir afinidad con las dos modalidades y mover la conversación hacia la clase.",
+ aud:"Jóvenes 18–25",aud2:"Practicantes externos",etapa:"Participación",
+ tema:"¿Eres más Poomsae o más combate?",
+ concepto:"Encuesta de identidad, sin respuestas correctas.",
+ gancho:"Dos fotos divididas a pantalla completa, una de cada modalidad.",
+ desc:"Una historia con encuesta de 4 opciones y otra con el resultado más una invitación a comentar el carrusel N-13.",
+ arte:"“¿Eres más Poomsae o más combate?”",
+ guion:"Historia 1 encuesta. Historia 2 resultado y enlace al carrusel de TikTok.",
+ copy:"No aplica (Stories).",
+ cta:"Vota y cuéntanos por qué.",
+ ugc:"Los argumentos más originales se reparten en Stories con permiso.",
+ dragon:"Do-jeon",prot:"Estudiantes de ambas modalidades",evento:"—",
+ rec:"Opciones: Poomsae / Combate / Los dos / Todavía no sé.",kpi:"Participación en encuestas",cond:""},
+
+{id:"D-01",f:"2026-12-02",h:"13:00",pl:"FB",fmt:"Publicación informativa (1080 × 1080)",pil:8,acc:"",capa:"feed",
+ obj:"Abrir la conversación con colegios, jardines y aliados potenciales.",
+ aud:"Instituciones y aliados",aud2:"Padres y familias",etapa:"Confianza",
+ tema:"Taekwondo en colegios y jardines: qué ofrece el club",
+ concepto:"Pieza informativa sobre la propuesta educativa del club para instituciones, con lenguaje claro y contacto.",
+ gancho:"“¿Tu institución quiere sumar taekwondo en 2027?”",
+ desc:"Imagen cuadrada y texto corto. Solo se incluyen programas y convenios confirmados por la dirección; este brief no trae convenios confirmados.",
+ arte:"“Taekwondo para colegios y jardines · [propuesta por confirmar] · Escríbenos”.",
+ guion:"No aplica.",
+ copy:"En Will of Fire trabajamos con instituciones educativas desde la formación en valores. Si tu colegio o jardín quiere conocer la propuesta, escríbenos por mensaje.",
+ cta:"Escríbenos por mensaje para conocer la propuesta.",
+ ugc:"No aplica.",
+ dragon:"Sikgu (convenios, jardines y colegios)",prot:"No aplica",evento:"—",
+ rec:"Información oficial de la propuesta y contacto institucional.",kpi:"Consultas por mensaje",
+ cond:"Faltan los datos oficiales de la propuesta institucional."},
+
+{id:"D-02",f:"2026-12-04",h:"19:00",pl:"IG",fmt:"Reel",pil:1,acc:"A1",capa:"feed",
+ obj:"Mantener la conversación juvenil con humor de fin de año.",
+ aud:"Jóvenes 18–25",aud2:"Estudiantes actuales",etapa:"Identificación",
+ tema:"Diciembre: lo que dices vs. lo que haces",
+ concepto:"Contraste entre los planes de fiestas y la realidad de no faltar al entrenamiento.",
+ gancho:"“Mis planes para diciembre” con corte a una fila de dobok.",
+ desc:"15 a 20 s con tres contrastes reconocibles. Sin mensajes sobre dietas ni cuerpo.",
+ arte:"“Mis planes” / “La realidad”",
+ guion:"0–3 s gancho. 3–15 s tres contrastes. 15–20 s cierre con pregunta.",
+ copy:"Diciembre pasa rápido, el entrenamiento se queda. ¿Qué plan nunca se cancela en tu agenda?",
+ cta:"Etiqueta a quien no falta a entrenar en diciembre.",
+ ugc:"Se retoman los comentarios más graciosos en Stories.",
+ dragon:"Ninguno",prot:"3 estudiantes de 18 a 25 años",evento:"—",
+ rec:"Grabación mié 2 dic, autorizaciones.",kpi:"Comentarios relevantes",cond:""},
+
+{id:"S-09",f:"2026-12-07",h:"18:00",pl:"IG",fmt:"Stories · caja de preguntas",pil:4,acc:"A3",capa:"stories",
+ obj:"Aprovechar la noche de velitas para recoger deseos de la comunidad.",
+ aud:"Estudiantes actuales",aud2:"Jóvenes 18–25",etapa:"Participación",
+ tema:"Pide un deseo para tu taekwondo en 2027",
+ concepto:"Caja de deseos con tono cálido, sin pedir compromisos.",
+ gancho:"Imagen de una vela junto al cinturón.",
+ desc:"Una historia con sticker de preguntas y una segunda con una selección de deseos (con permiso).",
+ arte:"“Pide un deseo para tu taekwondo en 2027”",
+ guion:"Historia 1 caja. Historia 2 deseos elegidos.",
+ copy:"No aplica (Stories).",
+ cta:"Escribe tu deseo.",
+ ugc:"Los deseos alimentan la pieza de cierre D-11.",
+ dragon:"Seichi (tradición)",prot:"Comunidad",evento:"Día de las Velitas, 7 dic (validar pertinencia)",
+ rec:"Imagen sencilla, sin elementos religiosos.",kpi:"Respuestas a Stories",cond:""},
+
+{id:"D-03",f:"2026-12-09",h:"12:00",pl:"IG",fmt:"Carrusel de fotos",pil:6,acc:"",capa:"feed",
+ obj:"Reconocer los logros deportivos del año y fortalecer la confianza.",
+ aud:"Estudiantes actuales",aud2:"Padres y familias",etapa:"Confianza",
+ tema:"Retrospectiva deportiva 2026",
+ concepto:"Un recorrido de las competencias y exámenes del año con fotos reales y datos oficiales.",
+ gancho:"Portada: “2026 en el dojang: lo que logramos juntos”.",
+ desc:"8 a 10 láminas. Solo con resultados confirmados por la dirección.",
+ arte:"Una lámina por hito: Villeta, Intercolegiados (si hubo participación), campeonato interno, Examen 61, The Big Game.",
+ guion:"Cada lámina con fecha, foto y una frase.",
+ copy:"Un año de entrenamiento, competencias y ascensos. Felicita en comentarios a quien quieras reconocer.",
+ cta:"Felicita en comentarios a quien quieras reconocer.",
+ ugc:"Las familias etiquetan sus mejores fotos del año.",
+ dragon:"Do-jeon",prot:"Deportistas del año (con autorización)",evento:"—",
+ rec:"Resultados oficiales de cada evento, fotos del archivo del año.",kpi:"Comentarios relevantes",
+ cond:"Depende de resultados oficiales confirmados."},
+
+{id:"S-10",f:"2026-12-09",h:"18:00",pl:"IG",fmt:"Stories · caja de preguntas",pil:7,acc:"A3",capa:"stories",
+ obj:"Recoger dudas reales de quienes quieren empezar para armar la guía D-05.",
+ aud:"Aún no practican",aud2:"Jóvenes 18–25",etapa:"Participación",
+ tema:"¿Qué te gustaría saber antes de empezar?",
+ concepto:"Caja de preguntas sobre el primer día, con respuestas del equipo.",
+ gancho:"“Si dudas en empezar, aquí puedes preguntar sin compromiso”.",
+ desc:"Una historia con sticker de preguntas y 3 respuestas el mismo día.",
+ arte:"“¿Qué te gustaría saber antes de empezar?”",
+ guion:"Historia 1 caja. Historias 2 a 4 respuestas del equipo.",
+ copy:"No aplica (Stories).",
+ cta:"Haz tu pregunta.",
+ ugc:"Las preguntas se anonimizan para el carrusel D-05.",
+ dragon:"Ninguno",prot:"Persona del club que responde",evento:"—",
+ rec:"Plantilla de Stories, respuestas validadas.",kpi:"Respuestas a Stories",cond:""},
+
+{id:"D-04",f:"2026-12-11",h:"21:00",pl:"TT",fmt:"Video corto · reto",pil:4,acc:"",capa:"feed",
+ obj:"Generar participación y contenido de la comunidad con un reto sencillo.",
+ aud:"Jóvenes 18–25",aud2:"Aún no practican",etapa:"Participación",
+ tema:"Reto del equilibrio: ¿cuánto aguantas en una pierna?",
+ concepto:"Un estudiante lanza el reto y la comunidad responde con su propio video. Se hace en una superficie segura y sin presión.",
+ gancho:"“¿Cuánto aguantas en una pierna? Yo [tiempo real]”.",
+ desc:"15 a 20 s. Hashtag propio del club (por definir y verificar disponibilidad).",
+ arte:"“Reto del equilibrio”",
+ guion:"0–3 s gancho. 3–15 s reto en cámara lenta y normal. 15–20 s invitación.",
+ copy:"Un reto para el fin de semana. Grábate y etiqueta al club.",
+ cta:"Graba tu reto y etiquétanos.",
+ ugc:"Se republican los mejores videos con permiso y se muestran en Stories.",
+ dragon:"Ninguno",prot:"1 estudiante lanza el reto",evento:"—",
+ rec:"Grabación mié 9 dic, hashtag verificado.",kpi:"Participación UGC",cond:""},
+
+{id:"D-05",f:"2026-12-14",h:"18:00",pl:"TT",fmt:"Carrusel de fotos (o slideshow nativo)",pil:7,acc:"A2",capa:"feed",
+ obj:"Responder dudas reales de quien quiere empezar y facilitar el primer contacto.",
+ aud:"Aún no practican",aud2:"Jóvenes 18–25",etapa:"Conversión",
+ tema:"5 dudas de quien nunca ha entrenado, resueltas",
+ concepto:"Las preguntas vienen de S-10 y se contestan con claridad. Es una guía para empezar el año.",
+ gancho:"Portada: “Quieres empezar y no sabes cómo: 5 dudas resueltas”.",
+ desc:"7 láminas: portada, cinco dudas y cierre. Las respuestas son verificadas por el club.",
+ arte:"Una duda por lámina, respuesta en una frase.",
+ guion:"Las preguntas reales de S-10 más frecuentes.",
+ copy:"Estas son las dudas que más recibimos. Si te falta una, pregúntala y la respondemos.",
+ cta:"Guarda esta guía y escríbenos tu duda.",
+ ugc:"Las dudas nuevas en comentarios se responden en Stories.",
+ dragon:"Ninguno",prot:"Fotos de una clase de iniciación",evento:"—",
+ rec:"Preguntas de S-10, respuestas validadas, fotos de clases.",kpi:"Guardados",cond:""},
+
+{id:"D-06",f:"2026-12-16",h:"19:00",pl:"IG",fmt:"Vlog · Reel largo",pil:3,acc:"A4",capa:"feed",
+ obj:"Cerrar el año mostrando la calidez del club y los aprendizajes de los jóvenes.",
+ aud:"Aún no practican",aud2:"Jóvenes 18–25",etapa:"Confianza",
+ tema:"Vlog de diciembre: un año en Will of Fire",
+ concepto:"Tres estudiantes recorren el club y recuerdan su año con humor y cariño. Versión de Instagram con más testimonio.",
+ gancho:"A cámara: “Un año entero en un minuto y medio. Vamos”.",
+ desc:"60 a 90 s con imágenes de archivo y escenas nuevas.",
+ arte:"Rótulos con meses y un cierre con “Gracias 2026”.",
+ guion:"0–3 s gancho. 3–40 s recorrido por momentos del año. 40–70 s testimonios. 70–90 s cierre. Preguntas: ¿cuál fue tu mejor momento? ¿Qué aprendiste? ¿Qué le dirías a quien quiere empezar en 2027?",
+ copy:"Un año con nosotros, contado por quienes lo vivieron. Si quieres sumarte en 2027, escríbenos por mensaje.",
+ cta:"Cuéntanos tu mejor momento del año.",
+ ugc:"Se invita a enviar una foto del año para la pieza D-10.",
+ dragon:"Dugeun (cierre)",prot:"3 estudiantes y material de archivo",evento:"—",
+ rec:"Grabación sáb 12 dic, archivo del año, autorizaciones.",kpi:"Comentarios relevantes",cond:""},
+
+{id:"D-07",f:"2026-12-18",h:"21:00",pl:"TT",fmt:"Vlog · video corto",pil:1,acc:"A4",capa:"feed",
+ obj:"Atraer a nuevos públicos con una edición rápida del vlog.",
+ aud:"Jóvenes 18–25",aud2:"Aún no practican",etapa:"Descubrimiento",
+ tema:"Vlog de diciembre, versión TikTok: tu año en 40 segundos",
+ concepto:"Montaje rápido con texto en primera persona y un momento inesperado como gancho.",
+ gancho:"Una escena inesperada del año con texto “Esto pasó en mi año en el dojang”.",
+ desc:"30 a 45 s. Gancho, 3 recuerdos, una frase de testimonio y pregunta.",
+ arte:"“Mi año en el dojang”",
+ guion:"0–3 s gancho. 3–30 s tres recuerdos. 30–38 s testimonio. 38–45 s pregunta.",
+ copy:"Si tu año tuviera un video de 40 segundos, ¿cuál sería su mejor escena?",
+ cta:"Cuéntanos tu mejor escena del año.",
+ ugc:"Se invita a responder con su propio resumen en video.",
+ dragon:"Ninguno",prot:"Mismos participantes de D-06",evento:"—",
+ rec:"Material del sábado 12 dic, edición vertical distinta.",kpi:"Comentarios relevantes",cond:""},
+
+{id:"S-11",f:"2026-12-19",h:"12:30",pl:"IG",fmt:"Stories · encuesta y UGC",pil:4,acc:"A3",capa:"stories",
+ obj:"Recoger los mejores momentos del año de la comunidad.",
+ aud:"Estudiantes actuales",aud2:"Padres y familias",etapa:"Participación",
+ tema:"Tu mejor momento del año en el club",
+ concepto:"Encuesta con opciones y una invitación a enviar una foto.",
+ gancho:"“Elige tu momento del año y mándanos la foto”.",
+ desc:"Una historia con encuesta y otra con el pedido de fotos por mensaje directo.",
+ arte:"“Tu mejor momento del año”",
+ guion:"Historia 1 encuesta. Historia 2 invitación a enviar fotos.",
+ copy:"No aplica (Stories).",
+ cta:"Elige y envíanos tu foto por mensaje.",
+ ugc:"Las fotos recibidas, con permiso, alimentan D-10.",
+ dragon:"Ninguno",prot:"Comunidad",evento:"—",
+ rec:"Opciones: Un examen / Una competencia / Un entrenamiento / Un momento con amigos.",kpi:"Participación UGC",cond:""},
+
+{id:"D-08",f:"2026-12-21",h:"13:00",pl:"FB",fmt:"Carta ilustrada (1080 × 1080)",pil:8,acc:"",capa:"feed",
+ obj:"Agradecer a las familias y reforzar la confianza para 2027.",
+ aud:"Padres y familias",aud2:"Estudiantes actuales",etapa:"Fidelización",
+ tema:"Gracias, familias",
+ concepto:"Carta breve del club a las familias, con la Familia Dragon en un diseño aprobado.",
+ gancho:"“Gracias por confiar”.",
+ desc:"Imagen cuadrada con una carta de 80 a 100 palabras escrita por la dirección.",
+ arte:"“Gracias, familias” y firma del club.",
+ guion:"No aplica.",
+ copy:"Gracias por acompañar, madrugar y aplaudir. Cuéntanos tu mejor recuerdo del año con tu deportista.",
+ cta:"Comparte tu mejor recuerdo del año.",
+ ugc:"Los recuerdos en comentarios se agradecen uno a uno.",
+ dragon:"Sikgu (familias)",prot:"No aplica",evento:"—",
+ rec:"Carta aprobada por la dirección.",kpi:"Comentarios relevantes",cond:""},
+
+{id:"D-09",f:"2026-12-23",h:"12:00",pl:"IG",fmt:"Imagen de feed (1080 × 1350)",pil:5,acc:"",capa:"feed",
+ obj:"Cerrar el año de la Familia Dragon con una aparición colectiva.",
+ aud:"Estudiantes actuales",aud2:"Padres y familias",etapa:"Fidelización",
+ tema:"La Familia Dragon te desea feliz Navidad",
+ concepto:"Los cinco dragones juntos en una imagen navideña con diseños aprobados, sin rasgos nuevos.",
+ gancho:"“Feliz Navidad de parte de toda la familia”.",
+ desc:"Imagen única con texto breve. No se publica el 24 ni el 25 por descanso del equipo.",
+ arte:"“Feliz Navidad · Familia Dragon · Will of Fire”.",
+ guion:"No aplica.",
+ copy:"Gracias por ser parte de esta familia. ¿Cuál es tu mejor momento del año?",
+ cta:"Deja tu mejor momento del año.",
+ ugc:"Los comentarios se suman a la pieza D-10.",
+ dragon:"Los cinco (aparición colectiva)",prot:"No aplica",evento:"Navidad, 25 dic",
+ rec:"Ilustración navideña con los diseños aprobados.",kpi:"Comentarios relevantes",cond:""},
+
+{id:"D-10",f:"2026-12-28",h:"12:00",pl:"IG",fmt:"Carrusel de fotos",pil:4,acc:"",capa:"feed",
+ obj:"Dar protagonismo a la comunidad en el cierre del año.",
+ aud:"Estudiantes actuales",aud2:"Jóvenes 18–25",etapa:"Participación",
+ tema:"Mi 2026 en Will of Fire",
+ concepto:"Fotos y frases enviadas por la comunidad, con crédito a quien las envió.",
+ gancho:"Portada: “Tu año, contado por ustedes”.",
+ desc:"8 a 10 láminas con las fotos de S-11 y los comentarios de D-09, con permiso.",
+ arte:"Una foto y una frase por lámina.",
+ guion:"Selección equilibrada de grupos y edades.",
+ copy:"Estas son las imágenes que ustedes nos mandaron. Gracias por tanto.",
+ cta:"Cuéntanos qué te llevas de 2026.",
+ ugc:"Se reconoce a cada persona con etiqueta.",
+ dragon:"Ninguno",prot:"Estudiantes y familias",evento:"—",
+ rec:"Fotos enviadas, autorizaciones.",kpi:"Participación UGC",cond:""},
+
+{id:"D-11",f:"2026-12-30",h:"19:00",pl:"IG",fmt:"Reel",pil:3,acc:"",capa:"feed",
+ obj:"Cerrar el año con gratitud y abrir la puerta a 2027.",
+ aud:"Estudiantes actuales",aud2:"Aún no practican",etapa:"Fidelización",
+ tema:"Gracias, 2026",
+ concepto:"Compilación breve de imágenes del año y mensajes de la comunidad, con Dugeun como cierre.",
+ gancho:"“Gracias por el año que nos tocó compartir”.",
+ desc:"25 a 30 s. La información de inscripciones o grupos de 2027 solo se incluye si está confirmada.",
+ arte:"“Gracias 2026” y “Nos vemos en 2027”.",
+ guion:"0–3 s gancho. 3–25 s compilación. 25–30 s cierre.",
+ copy:"Gracias por entrenar y compartir con nosotros. Si quieres empezar en 2027, escríbenos por mensaje.",
+ cta:"Escríbenos si quieres empezar en 2027.",
+ ugc:"Se invita a compartir su propio cierre en Stories.",
+ dragon:"Dugeun (protagonista)",prot:"Comunidad",evento:"—",
+ rec:"Archivo del año, deseos de S-09, música sin derechos.",kpi:"Consultas sobre clases",
+ cond:"La información de 2027 debe estar confirmada."}
+];
+</script><script>
+(function(){
+'use strict';
+/* ---------- constantes ---------- */
+var MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+var MESC=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+var DOW=['dom','lun','mar','mié','jue','vie','sáb'];
+var DOWL=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+var PIL={
+ 1:{n:'Entretenimiento e identificación juvenil',s:'Entretenimiento',h:325},
+ 2:{n:'Educación y valor deportivo',s:'Educación',h:245},
+ 3:{n:'Comunidad y experiencias reales',s:'Comunidad',h:150},
+ 4:{n:'Interacción y UGC',s:'Interacción y UGC',h:195},
+ 5:{n:'Identidad, valores y Familia Dragon',s:'Identidad',h:70},
+ 6:{n:'Competencia, logros y vida deportiva',s:'Competencia',h:305},
+ 7:{n:'Conversión y acercamiento al club',s:'Conversión',h:25},
+ 8:{n:'Institucional, convenios y comunicación familiar',s:'Institucional',h:110}
+};
+var PLAT={IG:{n:'Instagram',h:340},TT:{n:'TikTok',h:195},FB:{n:'Facebook',h:255}};
+var EST=[
+ {n:'Por planificar',h:null,k:'gray'},{n:'Pendiente de material',h:75,k:''},{n:'En producción',h:45,k:''},
+ {n:'En diseño',h:305,k:''},{n:'En revisión',h:245,k:''},{n:'Aprobado',h:185,k:''},
+ {n:'Programado',h:150,k:'line'},{n:'Publicado',h:150,k:'solid'}
+];
+var ETAPAS=['Descubrimiento','Identificación','Confianza','Participación','Conversión','Fidelización'];
+var ACC={
+ A1:{t:'Reel de entretenimiento con experiencias reales',c:'Instagram Reels',
+  p:'Humanizar la marca y generar identificación entre jóvenes de 18 a 25 años.',
+  cad:'Un Reel de este tipo cada dos a tres semanas, más Reels de evento.',
+  req:['Gancho en los primeros 3 segundos','Ritmo dinámico y narrativa natural','Cierre participativo','Potencial de compartir']},
+ A2:{t:'Carrusel educativo sobre Taekwondo',c:'TikTok (carrusel de fotos o slideshow nativo)',
+  p:'Captar nuevos públicos, explicar el deporte y fomentar comentarios y guardados.',
+  cad:'Un carrusel cada dos a tres semanas, siempre con datos validados por el entrenador.',
+  req:['Portada con gancho','Desarrollo breve por láminas','Información útil, sin datos de salud sin sustento','Cierre memorable con pregunta o CTA','Verificar la opción de carrusel vigente en la cuenta']},
+ A3:{t:'Dinámicas interactivas en Stories',c:'Instagram Stories',
+  p:'Incentivar la participación directa, escuchar a la comunidad y abrir conversaciones.',
+  cad:'Tres a cuatro dinámicas al mes, enlazadas a una pieza del feed.',
+  req:['Pregunta exacta y opciones de respuesta','Objetivo y seguimiento posterior','Respuestas convertidas en ideas de contenido','Privacidad: se pide permiso y se anonimiza']},
+ A4:{t:'Vlog mensual de la comunidad',c:'Instagram y TikTok (dos ediciones distintas)',
+  p:'Reflejar la personalidad de los jóvenes y la calidez del espacio ante quien piensa en ingresar.',
+  cad:'Un vlog por mes: octubre, noviembre y diciembre, cada uno con versión IG y TikTok.',
+  req:['Concepto, gancho y estructura narrativa','Escenas y preguntas para participantes','Cierre y CTA','Edición, ritmo y texto distintos por plataforma']}
+};
+var EVENTS=[
+ {a:'2026-10-10',b:'2026-10-11',n:'Mundial de Taekwondo, Sogamoso',t:'c'},
+ {a:'2026-10-12',b:'2026-10-12',n:'Festival de Festivales · festivo',t:'c'},
+ {a:'2026-10-14',b:'2026-10-16',n:'Juegos Intercolegiados',t:'c',nota:'Fechas confirmadas. Participación del club por confirmar.'},
+ {a:'2026-10-31',b:'2026-10-31',n:'Halloween',t:'p',nota:'Solo entra si encaja con las actividades reales del club.'},
+ {a:'2026-11-02',b:'2026-11-02',n:'Festivo (validar)',t:'f'},
+ {a:'2026-11-07',b:'2026-11-08',n:'Examen de Ascenso 61',t:'c'},
+ {a:'2026-11-16',b:'2026-11-16',n:'Festivo (validar)',t:'f'},
+ {a:'2026-11-22',b:'2026-11-22',n:'The Big Game',t:'c',nota:'Fecha confirmada. Formato, lugar y horario por confirmar.'},
+ {a:'2026-11-29',b:'2026-11-29',n:'Clausura',t:'c',nota:'Fecha confirmada. Detalles por confirmar.'},
+ {a:'2026-12-07',b:'2026-12-07',n:'Día de las Velitas',t:'p',nota:'Efeméride estacional: validar pertinencia y tono.'},
+ {a:'2026-12-08',b:'2026-12-08',n:'Festivo (validar)',t:'f'},
+ {a:'2026-12-25',b:'2026-12-25',n:'Navidad',t:'p',nota:'Sin publicación ese día; Familia Dragon el 23.'}
+];
+var MONTHS=[
+ {k:'2026-10',n:'Octubre',obj:'Reactivar la conversación entre jóvenes de 18 a 25 años, conseguir las primeras señales de interacción calificada y cerrar la línea base con datos comparables.'},
+ {k:'2026-11',n:'Noviembre',obj:'Aprovechar el Examen de Ascenso 61, The Big Game y la Clausura para pertenencia, UGC y comunicación con familias, con una pieza clara de conversión.'},
+ {k:'2026-12',n:'Diciembre',obj:'Consolidar la comunidad, reconocer el año y facilitar el primer contacto de quienes quieren empezar en 2027.'}
+];
+var WEEK0='2026-10-12';
+
+/* ---------- datos ---------- */
+var ROWS=ROWS_OCT.concat(ROWS_NOV,ROWS_DEC).sort(function(a,b){
+  if(a.f!==b.f)return a.f<b.f?-1:1;
+  if(a.h!==b.h)return a.h<b.h?-1:1;
+  if(a.capa!==b.capa)return a.capa==='feed'?-1:1;
+  return a.id<b.id?-1:1;
+});
+var BYID={};ROWS.forEach(function(r){BYID[r.id]=r});
+var FEED=ROWS.filter(function(r){return r.capa==='feed'});
+var STO=ROWS.filter(function(r){return r.capa==='stories'});
+
+/* ---------- utilidades ---------- */
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function D(f){return new Date(f+'T12:00:00Z')}
+function iso(d){return d.toISOString().slice(0,10)}
+function addDays(f,n){var d=D(f);d.setUTCDate(d.getUTCDate()+n);return iso(d)}
+function dnum(f){return D(f).getUTCDate()}
+function dow(f){return D(f).getUTCDay()}
+function short(f){var d=D(f);return d.getUTCDate()+' '+MESC[d.getUTCMonth()]}
+function fullDate(f){var d=D(f);return DOWL[d.getUTCDay()]+' '+d.getUTCDate()+' de '+MES[d.getUTCMonth()]+' de '+d.getUTCFullYear()}
+function weekIdx(f){return Math.floor((D(f)-D(WEEK0))/604800000)}
+function weekRange(i){var a=addDays(WEEK0,i*7),b=addDays(a,6);return short(a)+' – '+short(b)}
+function fmtShort(r){return r.fmt.split(' · ')[0].split(' (')[0]}
+function num(v){var n=parseFloat(String(v==null?'':v).replace(/[^0-9.]/g,''));return isNaN(n)?0:n}
+function fmtN(n,d){return n.toLocaleString('es-CO',{maximumFractionDigits:d==null?0:d,minimumFractionDigits:d==null?0:d})}
+function chipPil(n){return '<span class="chip" style="--h:'+PIL[n].h+'">'+esc(PIL[n].s)+'</span>'}
+function chipEst(e){var o=EST.filter(function(x){return x.n===e})[0]||EST[0];
+  return '<span class="chip '+o.k+'" style="--h:'+(o.h==null?0:o.h)+'">'+(o.k==='solid'?'&#10003; ':'')+esc(o.n)+'</span>'}
+var CLOCK='<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.9"/><path d="M6 3.3V6l1.9 1.2"/></svg>';
+function hrTxt(h){var p=String(h||'00:00').split(':'),H=+p[0],M=p[1]||'00',s=H>=12?'p.\u00a0m.':'a.\u00a0m.',h12=H%12===0?12:H%12;return h12+':'+M+'\u00a0'+s}
+function hrTag(r){return '<span class="hr" title="Hora de publicación (Colombia, UTC-5)">'+CLOCK+esc(hrTxt(r.h))+'</span>'}
+function tagPl(p){return '<span class="pl" style="--h:'+PLAT[p].h+'">'+p+'</span>'}
+function evTag(e){return '<span class="ev '+e.t+'" title="'+esc(e.nota||'')+'">'+esc(e.n)+(e.t==='p'&&!e.nota?'':'')+'</span>'}
+function eventsOn(f){return EVENTS.filter(function(e){return f>=e.a&&f<=e.b})}
+
+/* ---------- estado ---------- */
+var db=null,userCap=null,dl=null,canWrite=true,syncMsg='Conectando…';
+var edits={},kpi={},notes=[];
+var ui={tab:'resumen',fm:'all',fp:'all',fpil:'all',fe:'all',fa:'all',fc:'all',q:'',open:null,lastFocus:null,pending:false,delId:null};
+var TABS=[['resumen','Resumen'],['oct','Octubre'],['nov','Noviembre'],['dic','Diciembre'],['tabla','Tabla maestra'],['acciones','Acciones'],['kpi','KPI'],['notas','Notas']];
+
+function estOf(r){var e=edits[r.id];return (e&&e.estado)||(r.cond?'Pendiente de material':'Por planificar')}
+function resOf(r){var e=edits[r.id];return (e&&e.resultado)||''}
+function aprOf(r){var e=edits[r.id];return (e&&e.aprendizaje)||''}
+
+/* ---------- guardado ---------- */
+var timers={},chains={};
+function saveDoc(path,getData,delay){
+  if(!db||!canWrite)return;
+  clearTimeout(timers[path]);
+  timers[path]=setTimeout(function(){
+    var data=getData();
+    chains[path]=(chains[path]||Promise.resolve()).then(function(){return db.doc(path).set(data)}).then(function(){setSync('Guardado')},function(){setSync('No se pudo guardar')});
+  },delay==null?600:delay);
+}
+function setSync(m){syncMsg=m;var e=document.getElementById('sync');if(e)e.textContent=m}
+function patchPieza(id,patch,delay){
+  edits[id]=Object.assign({},edits[id],patch);
+  saveDoc('piezas/'+id,function(){var e=edits[id];return {estado:e.estado||'',resultado:e.resultado||'',aprendizaje:e.aprendizaje||''}},delay);
+}
+function patchKpi(key,patch){
+  kpi[key]=Object.assign({},kpi[key],patch);
+  saveDoc('kpi/'+key,function(){return Object.assign({},kpi[key])});
+}
+
+/* ---------- vistas ---------- */
+function bars(items,max,cls){
+  return '<div class="bars">'+items.map(function(i){
+    var w=max?Math.round(i.v/max*100):0;
+    return '<div class="bar"><span title="'+esc(i.l)+'">'+esc(i.l)+'</span><div class="t"><i class="'+(cls||'')+'" style="width:'+w+'%;--h:'+(i.h==null?0:i.h)+'"></i></div><b>'+i.v+'</b></div>';
+  }).join('')+'</div>';
+}
+function pcBtn(r){
+  return '<button class="pc'+(r.capa==='stories'?' st':'')+(r.cond?' cond':'')+'" style="--h:'+PIL[r.pil].h+'" data-open="'+r.id+'" title="'+esc(r.id+' · '+r.tema)+'">'+
+    '<span class="d">'+DOW[dow(r.f)]+' '+dnum(r.f)+'</span>'+tagPl(r.pl)+hrTag(r)+'<span class="t">'+esc(r.capa==='stories'?'Stories · '+r.tema:r.tema)+'</span></button>';
+}
+function baseTic(){return ticOf(kpi.base)}
+function ticOf(d){if(!d)return null;var al=num(d.alcance);if(al<=0)return null;
+  return (num(d.coment)+num(d.guard)+num(d.ugc)+num(d.stories))/al*100}
+
+function viewResumen(){
+  var bt=baseTic();
+  var meta=bt==null?null:bt*1.15;
+  var hn='<div class="hero-note"><span class="eyebrow">Objetivo SMART</span>'+
+   '<div class="big">+15 %<small> de interacción calificada</small></div>'+
+   '<p class="sm">Aumento relativo sobre la línea base, medido con la misma fórmula todo el trimestre. No son 15 puntos porcentuales.</p>'+
+   '<div class="row"><span>Línea base</span><span>'+(bt==null?'por medir':fmtN(bt,2)+' %')+'</span></div>'+
+   '<div class="row"><span>Meta del trimestre</span><span>'+(meta==null?'—':fmtN(meta,2)+' %')+'</span></div>'+
+   '<div class="row"><span>Audiencia prioritaria</span><span>18 a 25 años</span></div></div>';
+  var hero='<section class="hero"><div class="hero-main"><span class="eyebrow">Will of Fire Taekwondo · Plan de contenidos</span>'+
+   '<h1>Último trimestre <em>2026</em></h1>'+
+   '<p class="lead">Del 14 de octubre al 31 de diciembre: '+FEED.length+' piezas de feed, '+STO.length+' dinámicas en Stories y tres vlogs. Contenido que invita a conversar, guardar y participar, no solo a mirar.</p></div>'+hn+'</section>';
+
+  var etapaItems=ETAPAS.map(function(e){return {l:e,v:ROWS.filter(function(r){return r.etapa===e}).length}});
+  var emax=Math.max.apply(null,etapaItems.map(function(i){return i.v}));
+  var recorrido='<section><div class="sec-h"><h2>Recorrido de la audiencia</h2><p>Cada pieza se asigna a una etapa. El peso está en identificación, confianza y participación; la conversión aparece en CTAs concretos, no en anuncios.</p></div>'+
+   '<div class="card">'+bars(etapaItems,emax,'acc')+'</div></section>';
+
+  var wk='';
+  for(var i=0;i<12;i++){
+    var a=addDays(WEEK0,i*7),b=addDays(a,6);
+    var items=ROWS.filter(function(r){return r.f>=a&&r.f<=b});
+    var evs=EVENTS.filter(function(e){return e.a<=b&&e.b>=a&&e.t!=='f'});
+    var nf=items.filter(function(r){return r.capa==='feed'}).length;
+    wk+='<div class="wk"><div class="wk-l"><b>Sem '+(i+1)+'</b><span class="mono">'+weekRange(i)+'</span>'+
+      evs.map(evTag).join('')+'</div><div class="wk-r">'+
+      (items.length?items.map(pcBtn).join(''):'<span class="muted sm">Sin publicaciones planificadas.</span>')+'</div></div>';
+  }
+  var semanas='<section><div class="sec-h"><h2>Trimestre semana a semana</h2><p>Color por pilar editorial. Las líneas punteadas son Stories. Un asterisco rojo marca piezas que dependen de una confirmación.</p></div><div class="weeks">'+wk+'</div></section>';
+
+  var pl=Object.keys(PLAT).map(function(k){return {l:PLAT[k].n,v:FEED.filter(function(r){return r.pl===k}).length,h:PLAT[k].h}});
+  var plS=pl.slice();plS.push({l:'Stories (capa adicional)',v:STO.length,h:340});
+  var pi=Object.keys(PIL).map(function(k){return {l:PIL[k].s,v:FEED.filter(function(r){return r.pil==+k}).length,h:PIL[k].h}});
+  var dist='<section><div class="sec-h"><h2>Distribución</h2><p>Instagram lidera por ser la plataforma prioritaria para jóvenes. Facebook se reserva para familias e información institucional, sin duplicar el contenido.</p></div>'+
+   '<div class="grid g2"><div class="card"><h3 style="font-size:19px;margin-bottom:10px">Por plataforma</h3>'+bars(plS,Math.max.apply(null,plS.map(function(i){return i.v})))+'</div>'+
+   '<div class="card"><h3 style="font-size:19px;margin-bottom:10px">Por pilar editorial (feed)</h3>'+bars(pi,Math.max.apply(null,pi.map(function(i){return i.v})))+'</div></div></section>';
+
+  var accs='<section><div class="sec-h"><h2>Las cuatro acciones</h2><p>Líneas recurrentes que atraviesan los tres meses.</p></div><div class="grid g4">'+
+   Object.keys(ACC).map(function(k){var a=ACC[k];var list=ROWS.filter(function(r){return r.acc===k});
+     return '<div class="card acc-card"><span class="k">'+k.replace('A','')+'</span><h3>'+esc(a.t)+'</h3><span class="eyebrow">'+esc(a.c)+'</span>'+
+      '<p class="sm muted">'+esc(a.cad)+'</p><span class="mono">'+list.length+' piezas</span></div>'}).join('')+'</div></section>';
+
+  var reglas='<section><div class="sec-h"><h2>Supuestos y límites</h2></div><div class="card"><ul class="sm" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">'+
+   '<li>Del 1 al 13 de octubre sigue vigente la parrilla de octubre ya en marcha. Este calendario toma el relevo desde el 14.</li>'+
+   '<li>Ritmo base: dos publicaciones principales por semana y una tercera cuando hay evento confirmado. Las Stories son una capa aparte.</li>'+
+   '<li>Solo se puede grabar los sábados y los miércoles. La cobertura de eventos en otros días es la excepción y debe asignarse a una persona.</li>'+
+   '<li>Eventos confirmados: Juegos Intercolegiados (14–16 oct), Examen de Ascenso 61 (7–8 nov), The Big Game (22 nov) y Clausura (29 nov). Por confirmar: participación del club en Intercolegiados, cierre del campeonato interno, formato de The Big Game, actividad de Halloween y cualquier evento de diciembre.</li>'+
+   '<li>No se publican resultados que no sean oficiales ni testimonios inventados. Los textos entre corchetes son datos por confirmar.</li>'+
+   '<li>La Familia Dragon se presenta de forma progresiva con los diseños aprobados. Hay que confirmar qué personajes ya aparecieron en la parrilla de octubre.</li></ul></div></section>';
+
+  var leyenda='<section><div class="sec-h"><h2>Leyenda</h2></div><div class="card legend-grid">'+
+   '<div><h3>Pilares</h3><div class="lg">'+Object.keys(PIL).map(function(k){return '<span class="chip" style="--h:'+PIL[k].h+'" title="'+esc(PIL[k].n)+'">'+k+' · '+esc(PIL[k].s)+'</span>'}).join('')+'</div></div>'+
+   '<div><h3>Estados</h3><div class="lg">'+EST.map(function(e){return chipEst(e.n)}).join('')+'</div></div>'+
+   '<div><h3>Plataformas y eventos</h3><div class="lg">'+Object.keys(PLAT).map(tagPl).join('')+
+   '<span class="ev c">Evento confirmado</span><span class="ev p">Por confirmar o estacional</span><span class="ev f">Festivo</span></div></div></div></section>';
+  return hero+semanas+recorrido+dist+accs+reglas+leyenda;
+}
+
+function monthStats(k){
+  var feed=FEED.filter(function(r){return r.f.indexOf(k)===0});
+  var st=STO.filter(function(r){return r.f.indexOf(k)===0});
+  var pub=feed.filter(function(r){return estOf(r)==='Publicado'}).length;
+  return {feed:feed,st:st,pub:pub};
+}
+function viewMes(k){
+  var M=MONTHS.filter(function(m){return m.k===k})[0];
+  var s=monthStats(k);
+  var y=+k.slice(0,4),mo=+k.slice(5,7)-1;
+  var first=y+'-'+k.slice(5,7)+'-01';
+  var lastD=new Date(Date.UTC(y,mo+1,0)).getUTCDate();
+  var last=y+'-'+k.slice(5,7)+'-'+(lastD<10?'0':'')+lastD;
+  var start=addDays(first,-((dow(first)+6)%7));
+  var end=addDays(last,6-((dow(last)+6)%7));
+  var plI=Object.keys(PLAT).map(function(p){return {l:PLAT[p].n,v:s.feed.filter(function(r){return r.pl===p}).length,h:PLAT[p].h}});
+  var piI=Object.keys(PIL).map(function(p){return {l:PIL[p].s,v:s.feed.filter(function(r){return r.pil==+p}).length,h:PIL[p].h}}).filter(function(i){return i.v>0});
+  var head='<section class="m-head"><div><span class="eyebrow">Vista mensual · 2026</span><h1>'+M.n+'</h1><p class="lead" style="margin-top:12px;font-size:15px;max-width:56ch">'+esc(M.obj)+'</p></div>'+
+   '<div style="display:flex;flex-direction:column;gap:10px"><div class="stats"><div class="stat"><b>'+s.feed.length+'</b><span>piezas de feed</span></div>'+
+   '<div class="stat"><b>'+s.pub+'</b><span>publicadas</span></div><div class="stat"><b>'+s.st.length+'</b><span>dinámicas Stories</span></div></div>'+
+   '<div class="card"><div class="eyebrow" style="margin-bottom:8px">Plataforma y pilar</div>'+bars(plI,Math.max.apply(null,plI.map(function(i){return i.v}))||1)+'<div style="height:8px"></div>'+bars(piI,Math.max.apply(null,piI.map(function(i){return i.v}))||1)+'</div></div></section>';
+  var ban=k==='2026-10'?'<div class="banner">Del 1 al 13 de octubre sigue la parrilla ya en marcha. Este calendario empieza el 14 de octubre.</div>':'';
+  var cal='<div class="cal">'+['lun','mar','mié','jue','vie','sáb','dom'].map(function(d){return '<div class="dh">'+d+'</div>'}).join('');
+  var ag='<div class="agenda">';
+  for(var f=start;f<=end;f=addDays(f,1)){
+    var inM=f>=first&&f<=last;
+    var its=ROWS.filter(function(r){return r.f===f});
+    var evs=eventsOn(f);
+    cal+='<div class="dc'+(inM?'':' out')+'"><div class="dn"><b>'+dnum(f)+'</b></div>'+
+      (evs.length&&inM?'<div class="evs">'+evs.map(evTag).join('')+'</div>':'')+
+      (inM?its.map(pcBtn).join(''):'')+'</div>';
+    if(inM&&(its.length||evs.length)){
+      ag+='<div class="ag-day"><div class="dd">'+dnum(f)+'<small>'+DOW[dow(f)]+'</small></div><div class="items">'+evs.map(evTag).join('')+its.map(pcBtn).join('')+'</div></div>';
+    }
+  }
+  cal+='</div>';ag+='</div>';
+  var ev=EVENTS.filter(function(e){return e.a.indexOf(k)===0&&e.t!=='f'&&e.nota});
+  var evBox=ev.length?'<div class="card"><div class="eyebrow" style="margin-bottom:6px">Eventos y condiciones del mes</div><div style="display:flex;flex-direction:column;gap:6px">'+
+    ev.map(function(e){return '<div class="sm">'+evTag(e)+' <span class="muted">'+short(e.a)+(e.b!==e.a?' – '+short(e.b):'')+'. '+esc(e.nota)+'</span></div>'}).join('')+'</div></div>':'';
+  return head+ban+'<section>'+cal+ag+'</section>'+evBox;
+}
+
+function filtered(){
+  return ROWS.filter(function(r){
+    if(ui.fm!=='all'&&r.f.indexOf(ui.fm)!==0)return false;
+    if(ui.fp!=='all'&&r.pl!==ui.fp)return false;
+    if(ui.fpil!=='all'&&r.pil!=ui.fpil)return false;
+    if(ui.fe!=='all'&&estOf(r)!==ui.fe)return false;
+    if(ui.fa!=='all'&&r.acc!==ui.fa)return false;
+    if(ui.fc!=='all'&&r.capa!==ui.fc)return false;
+    if(ui.q){var t=(r.id+' '+r.tema+' '+r.concepto+' '+r.desc+' '+r.dragon+' '+r.evento).toLowerCase();if(t.indexOf(ui.q.toLowerCase())<0)return false}
+    return true;
+  });
+}
+function opt(v,l,cur){return '<option value="'+esc(v)+'"'+(String(cur)===String(v)?' selected':'')+'>'+esc(l)+'</option>'}
+function viewTabla(){
+  var rows=filtered();
+  var f='<div class="filters">'+
+   '<label>Mes<select data-f="fm">'+opt('all','Todos',ui.fm)+MONTHS.map(function(m){return opt(m.k,m.n,ui.fm)}).join('')+'</select></label>'+
+   '<label>Plataforma<select data-f="fp">'+opt('all','Todas',ui.fp)+Object.keys(PLAT).map(function(k){return opt(k,PLAT[k].n,ui.fp)}).join('')+'</select></label>'+
+   '<label>Pilar<select data-f="fpil">'+opt('all','Todos',ui.fpil)+Object.keys(PIL).map(function(k){return opt(k,k+' · '+PIL[k].s,ui.fpil)}).join('')+'</select></label>'+
+   '<label>Estado<select data-f="fe">'+opt('all','Todos',ui.fe)+EST.map(function(e){return opt(e.n,e.n,ui.fe)}).join('')+'</select></label>'+
+   '<label>Acción<select data-f="fa">'+opt('all','Todas',ui.fa)+Object.keys(ACC).map(function(k){return opt(k,k+' · '+ACC[k].t,ui.fa)}).join('')+'</select></label>'+
+   '<label>Capa<select data-f="fc">'+opt('all','Feed y Stories',ui.fc)+opt('feed','Solo feed',ui.fc)+opt('stories','Solo Stories',ui.fc)+'</select></label>'+
+   '<label>Buscar<input type="search" id="q" data-f="q" value="'+esc(ui.q)+'" placeholder="Tema, dragón, evento"></label>'+
+   '<button class="btn ghost" data-act="reset">Limpiar</button>'+
+   (dl?'<button class="btn" data-act="csv">Descargar CSV</button>':'')+'</div>';
+  var body=rows.map(function(r){
+    var est=estOf(r);
+    return '<tr><td class="id" data-l="ID">'+r.id+'</td><td class="fe" data-l="Fecha">'+DOW[dow(r.f)]+' '+short(r.f)+'</td><td class="fe" data-l="Hora">'+hrTag(r)+'</td><td data-l="Plat.">'+tagPl(r.pl)+'</td><td data-l="Formato">'+esc(r.fmt)+'</td>'+
+     '<td data-l="Pilar">'+chipPil(r.pil)+'</td><td data-l="Tema" style="min-width:240px"><button class="tm" data-open="'+r.id+'">'+esc(r.tema)+'</button>'+(r.cond?' <span class="chip line gray" title="'+esc(r.cond)+'" style="--h:0">condicionada</span>':'')+'</td>'+
+     '<td data-l="Público">'+esc(r.aud)+'</td><td data-l="Etapa">'+esc(r.etapa)+'</td><td data-l="KPI principal">'+esc(r.kpi)+'</td>'+
+     '<td data-l="Estado"><select data-est="'+r.id+'" aria-label="Estado de '+r.id+'"'+(canWrite?'':' disabled')+'>'+EST.map(function(e){return opt(e.n,e.n,est)}).join('')+'</select></td>'+
+     '<td data-l="Resultado" class="'+(resOf(r)?'':'empty')+'" style="min-width:140px">'+(esc(resOf(r))||'—')+'</td></tr>';
+  }).join('');
+  return '<section><div class="sec-h"><h2>Tabla maestra</h2><p>'+rows.length+' de '+ROWS.length+' piezas. Abre una fila para ver los 26 campos y registrar resultado y aprendizaje.</p></div>'+f+'</section>'+
+   '<div class="twrap"><table><thead><tr><th>ID</th><th>Fecha</th><th>Hora</th><th>Plat.</th><th>Formato</th><th>Pilar</th><th>Tema</th><th>Público</th><th>Etapa</th><th>KPI principal</th><th>Estado</th><th>Resultado</th></tr></thead><tbody>'+
+   (body||'<tr><td colspan="12" class="empty">Ninguna pieza cumple estos filtros.</td></tr>')+'</tbody></table></div>';
+}
+
+function viewAcciones(){
+  return '<section><div class="sec-h"><h2>Acciones estratégicas</h2><p>Cada acción tiene su cadencia y sus requisitos de calidad. Abre una pieza para ver su guion.</p></div><div class="grid g2">'+
+   Object.keys(ACC).map(function(k){var a=ACC[k];var list=ROWS.filter(function(r){return r.acc===k});
+    return '<div class="card acc-card"><span class="k">'+k.replace('A','')+'</span><h3>'+esc(a.t)+'</h3><span class="eyebrow">'+esc(a.c)+'</span>'+
+     '<p class="sm">'+esc(a.p)+'</p><p class="sm muted">'+esc(a.cad)+'</p><ul>'+a.req.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'+
+     '<div class="eyebrow" style="margin-top:4px">'+list.length+' piezas</div><div class="list">'+list.map(pcBtn).join('')+'</div></div>'}).join('')+'</div></section>';
+}
+
+function kpiCard(key,title,sub,withCounts){
+  var d=kpi[key]||{};
+  var t=ticOf(d);var bt=baseTic();
+  var f=function(name,lab){return '<label>'+lab+'<input inputmode="numeric" data-kpi="'+key+'" data-k="'+name+'" value="'+esc(d[name]||'')+'"'+(canWrite?'':' disabled')+'></label>'};
+  var stt='none',msg='Sin datos';
+  if(t!=null&&bt!=null){var rel=(t/bt-1)*100;
+    if(rel>=15-1e-9){stt='ok';msg='Cumple la meta'}else if(rel>=0){stt='mid';msg='Mejora, falta para la meta'}else{stt='bad';msg='Por debajo de la línea base'}}
+  else if(t!=null){msg='Falta la línea base'}
+  var delta=(t!=null&&bt!=null)?((t/bt-1)*100):null;
+  var cnt='';
+  if(withCounts){var s=monthStats(key);cnt='<p class="sm muted" style="margin-bottom:10px">'+s.feed.length+' piezas de feed planificadas · '+s.pub+' publicadas · '+s.st.length+' dinámicas de Stories.</p>'}
+  return '<div class="card"><div class="sec-h" style="margin-bottom:6px"><h3 style="font-size:24px">'+esc(title)+'</h3><span class="muted sm">'+esc(sub)+'</span></div>'+cnt+
+   '<div class="eyebrow" style="margin-bottom:6px">Interacción calificada</div><div class="kgrid">'+f('coment','Comentarios relevantes')+f('guard','Guardados')+f('ugc','Participaciones UGC')+f('stories','Respuestas y votos en Stories')+f('alcance','Alcance de cuentas')+'</div>'+
+   '<div class="res"><span class="big">'+(t==null?'—':fmtN(t,2)+' %')+'</span><span class="status '+stt+'">'+msg+'</span>'+
+   (delta!=null?'<span class="mono">'+(delta>=0?'+':'')+fmtN(delta,1)+' % relativo a la línea base</span>':'')+'</div>'+
+   (key==='base'?'':'<div class="eyebrow" style="margin:14px 0 6px">Complementarios (no cuentan como calificada)</div><div class="kgrid">'+f('compart','Compartidos')+f('visitas','Visitas al perfil')+f('consultas','Consultas sobre clases')+'</div>')+
+   (key==='base'?'<div class="edit" style="margin-top:12px"><label>Periodo y método<textarea data-kpi="base" data-k="metodo"'+(canWrite?'':' disabled')+'>'+esc(d.metodo||'')+'</textarea></label></div>':
+   '<div class="edit" style="margin-top:12px"><label>Mejores contenidos y por qué funcionaron<textarea data-kpi="'+key+'" data-k="mejores"'+(canWrite?'':' disabled')+'>'+esc(d.mejores||'')+'</textarea></label>'+
+   '<label>Ajustes recomendados para el mes siguiente<textarea data-kpi="'+key+'" data-k="ajustes"'+(canWrite?'':' disabled')+'>'+esc(d.ajustes||'')+'</textarea></label></div>')+'</div>';
+}
+function viewKpi(){
+  var keys=MONTHS.map(function(m){return m.k});
+  var num_=0,den_=0;keys.forEach(function(k){var d=kpi[k];if(d&&num(d.alcance)>0){num_+=num(d.coment)+num(d.guard)+num(d.ugc)+num(d.stories);den_+=num(d.alcance)}});
+  var tq=den_>0?num_/den_*100:null,bt=baseTic();
+  var qs=(tq!=null&&bt!=null)?((tq/bt-1)*100):null;
+  var met='<section><div class="sec-h"><h2>Cómo se mide</h2><p>Una sola fórmula para todo el trimestre. Cambiarla a mitad de camino invalida la comparación.</p></div>'+
+   '<div class="card"><p style="font-family:var(--f-mono);font-size:14px;margin-bottom:6px">Tasa de interacción calificada = (comentarios relevantes + guardados + participaciones UGC + respuestas y votos en Stories) ÷ alcance de cuentas × 100</p>'+
+   '<p class="sm muted">Se suma lo de Instagram, TikTok y Facebook de cada periodo. El objetivo es un aumento relativo: meta = línea base × 1,15. Si la línea base es 2,0 %, la meta es 2,3 % y no 17 %.</p></div>'+
+   '<div class="three" style="margin-top:14px"><div class="card"><h3>Interacción calificada</h3><ul><li>Comentarios relevantes (no emojis sueltos)</li><li>Guardados</li><li>Participación en UGC</li><li>Respuestas y votos en Stories</li></ul></div>'+
+   '<div class="card"><h3>Alcance y visibilidad</h3><ul><li>Alcance de cuentas</li><li>Reproducciones</li><li>Compartidos (complementario)</li></ul></div>'+
+   '<div class="card"><h3>Conversión</h3><ul><li>Visitas al perfil</li><li>Consultas sobre clases</li><li>Consultas de inscripción</li></ul></div></div></section>';
+  var base='<section><div class="sec-h"><h2>Línea base</h2><p>Antes de evaluar el 15 % hay que medir un periodo anterior comparable con esta misma fórmula, por ejemplo julio a septiembre de 2026. Mientras no esté, el cumplimiento queda sin calcular.</p></div>'+kpiCard('base','Línea base','Periodo anterior comparable',false)+'</section>';
+  var months='<section><div class="sec-h"><h2>Panel mensual</h2><p>Se llena al cierre de cada mes con los datos de las tres plataformas.</p></div><div style="display:flex;flex-direction:column;gap:14px">'+
+   MONTHS.map(function(m){return kpiCard(m.k,m.n,m.obj.split('.')[0],true)}).join('')+'</div></section>';
+  var q='<section><div class="sec-h"><h2>Trimestre</h2></div><div class="card"><div class="res" style="border:0;margin:0;padding:0"><span class="big">'+(tq==null?'—':fmtN(tq,2)+' %')+'</span>'+
+   '<span class="status '+(qs==null?'none':qs>=15-1e-9?'ok':qs>=0?'mid':'bad')+'">'+(qs==null?'Sin datos suficientes':qs>=15-1e-9?'Meta cumplida':qs>=0?'Mejora, falta para la meta':'Por debajo de la línea base')+'</span>'+
+   (qs!=null?'<span class="mono">'+(qs>=0?'+':'')+fmtN(qs,1)+' % relativo</span>':'')+'</div></div></section>';
+  return q+met+base+months;
+}
+
+function viewNotas(){
+  var pend=[];
+  EVENTS.filter(function(e){return e.t==='c'&&e.nota&&e.nota.indexOf('confirmar')>=0}).forEach(function(e){pend.push({t:e.n,d:e.nota})});
+  pend.push({t:'Campeonato interno',d:'Inició el 1 de octubre con 48 deportistas. La fecha de cierre y la publicación de resultados siguen por confirmar.'});
+  pend.push({t:'Familia Dragon',d:'Confirmar qué personajes ya se presentaron en octubre y qué dragón representa el espíritu indomable.'});
+  pend.push({t:'Horarios y grupos',d:'Necesarios para los CTAs de conversión (N-11, D-05, D-11).'});
+  pend.push({t:'Línea base',d:'Medir el periodo anterior con la misma fórmula antes de evaluar el +15 %.'});
+  var list=notes.slice().sort(function(a,b){return a.f<b.f?1:-1});
+  var log='<div class="card"><form id="noteForm" class="edit"><label>Nueva decisión u observación<textarea id="noteText" placeholder="Qué se decidió, quién lo decidió y qué cambia en el calendario"'+(canWrite?'':' disabled')+'></textarea></label><div><button class="btn" type="submit"'+(canWrite?'':' disabled')+'>Registrar</button></div></form>'+
+   (list.length?'<div style="margin-top:12px">'+list.map(function(n){var dd=new Date(n.f);
+     return '<div class="note-row"><span class="mono">'+dd.getDate()+' '+MESC[dd.getMonth()]+' '+dd.getFullYear()+'</span><span style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(n.t)+'</span>'+
+      (canWrite?'<button class="btn ghost" data-note-del="'+esc(n.id)+'">'+(ui.delId===n.id?'¿Quitar?':'Quitar')+'</button>':'')+'</div>'}).join('')+'</div>':'<p class="sm muted" style="margin-top:12px">Aún no hay decisiones registradas. Aquí queda el historial de ajustes editoriales para que el equipo y quien revise vean por qué cambió algo.</p>')+'</div>';
+  return '<section><div class="sec-h"><h2>Decisiones editoriales</h2></div>'+log+'</section>'+
+   '<section><div class="sec-h"><h2>Pendientes por confirmar</h2><p>Mientras no se confirmen, las piezas que dependen de ellos no pasan de “Pendiente de material”.</p></div><div class="card">'+
+   pend.map(function(p){return '<div class="note-row" style="grid-template-columns:190px minmax(0,1fr)"><b>'+esc(p.t)+'</b><span class="sm">'+esc(p.d)+'</span></div>'}).join('')+'</div></section>'+
+   '<section><div class="sec-h"><h2>Piezas condicionadas</h2></div><div class="card">'+
+   ROWS.filter(function(r){return r.cond}).map(function(r){return '<div class="note-row" style="grid-template-columns:70px minmax(0,1fr)"><button class="tm mono" style="background:none;border:0;padding:0;text-align:left;color:var(--accent);font-weight:600" data-open="'+r.id+'">'+r.id+'</button><span class="sm"><b>'+esc(r.tema)+'.</b> '+esc(r.cond)+'</span></div>'}).join('')+'</div></section>';
+}
+
+/* ---------- detalle ---------- */
+function drawer(r){
+  var est=estOf(r);
+  function row(l,v){return '<dt>'+l+'</dt><dd>'+(v||'<span class="muted">—</span>')+'</dd>'}
+  var wk=weekIdx(r.f);
+  var m=MONTHS.filter(function(x){return r.f.indexOf(x.k)===0})[0];
+  return '<div class="scrim" data-close="1"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="Detalle de '+r.id+'">'+
+   '<div class="dr-h"><span class="mono">'+r.id+' · '+DOWL[dow(r.f)]+' '+short(r.f)+' · '+esc(hrTxt(r.h))+'</span><button class="btn" data-close="1" id="closeBtn">Cerrar</button></div>'+
+   '<div class="dr-b"><div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">'+tagPl(r.pl)+chipPil(r.pil)+chipEst(est)+(r.acc?'<span class="chip line gray" style="--h:0">Acción '+r.acc.replace('A','')+'</span>':'')+'</div><h2>'+esc(r.tema)+'</h2></div>'+
+   (r.cond?'<div class="cond-box"><b>Condición.</b> '+esc(r.cond)+'</div>':'')+
+   '<div class="dr-sec"><h4>Estrategia</h4><dl>'+row('Fecha',esc(fullDate(r.f))+' · '+esc(hrTxt(r.h))+' <span class="muted">(hora de Colombia, UTC-5)</span>')+row('Mes y semana',esc(m.n+' · Semana '+(wk+1)+' del trimestre ('+weekRange(wk)+')'))+
+    row('Plataforma',esc(PLAT[r.pl].n))+row('Formato',esc(r.fmt))+row('Pilar',esc(r.pil+' · '+PIL[r.pil].n))+row('Objetivo',esc(r.obj))+
+    row('Público principal',esc(r.aud)+(r.aud2?' <span class="muted">· secundario: '+esc(r.aud2)+'</span>':''))+row('Etapa',esc(r.etapa))+row('KPI principal',esc(r.kpi))+'</dl></div>'+
+   '<div class="dr-sec"><h4>Creatividad</h4><dl>'+row('Concepto',esc(r.concepto))+row('Gancho inicial',esc(r.gancho))+row('Descripción',esc(r.desc))+row('Texto para el arte',esc(r.arte))+
+    row('Guion o estructura',esc(r.guion))+row('Copy sugerido',esc(r.copy))+row('CTA',esc(r.cta))+row('Participación y UGC',esc(r.ugc))+'</dl></div>'+
+   '<div class="dr-sec"><h4>Producción</h4><dl>'+row('Familia Dragon',esc(r.dragon))+row('Protagonistas',esc(r.prot))+row('Evento vinculado',esc(r.evento))+row('Recursos',esc(r.rec))+'</dl></div>'+
+   '<div class="dr-sec"><h4>Seguimiento</h4><div class="edit">'+
+    '<label>Estado de producción<select data-est="'+r.id+'"'+(canWrite?'':' disabled')+'>'+EST.map(function(e){return opt(e.n,e.n,est)}).join('')+'</select></label>'+
+    '<label>Resultado obtenido<input data-res="'+r.id+'" value="'+esc(resOf(r))+'" placeholder="Ej.: 18 comentarios relevantes, 42 guardados"'+(canWrite?'':' disabled')+'></label>'+
+    '<label>Aprendizaje u observaciones<textarea data-apr="'+r.id+'"'+(canWrite?'':' disabled')+'>'+esc(aprOf(r))+'</textarea></label>'+
+    (canWrite?'':'<p class="sm muted">Tienes acceso de solo lectura.</p>')+'</div></div></div></aside>';
+}
+
+/* ---------- render ---------- */
+var VIEWS={resumen:viewResumen,oct:function(){return viewMes('2026-10')},nov:function(){return viewMes('2026-11')},dic:function(){return viewMes('2026-12')},tabla:viewTabla,acciones:viewAcciones,kpi:viewKpi,notas:viewNotas};
+function render(){
+  document.getElementById('tabs').innerHTML=TABS.map(function(t){return '<button class="tab" data-tab="'+t[0]+'"'+(ui.tab===t[0]?' aria-current="page"':'')+'>'+t[1]+'</button>'}).join('');
+  var sc=window.scrollY;
+  document.getElementById('view').innerHTML=VIEWS[ui.tab]();
+  document.getElementById('dr').innerHTML=ui.open?drawer(BYID[ui.open]):'';
+  setSync(syncMsg);
+}
+function refresh(){
+  var a=document.activeElement;
+  if(a&&a.matches&&a.matches('input,textarea,select')&&a.id!=='q'){ui.pending=true;return}
+  ui.pending=false;
+  var qHad=a&&a.id==='q',pos=qHad?a.selectionStart:0;
+  render();
+  if(qHad){var q=document.getElementById('q');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(e){}}}
+}
+function setTab(t){ui.tab=t;ui.open=null;try{history.replaceState(null,'','#'+t)}catch(e){}render();window.scrollTo(0,0)}
+function openPiece(id){ui.lastFocus=document.activeElement;ui.open=id;render();var b=document.getElementById('closeBtn');if(b)b.focus()}
+function closePiece(){ui.open=null;render();if(ui.lastFocus&&ui.lastFocus.isConnected)ui.lastFocus.focus()}
+
+/* ---------- CSV ---------- */
+function csv(){
+  var H=['ID','Fecha','Día','Mes','Semana','Plataforma','Formato','Pilar','Objetivo específico','Público principal','Público secundario','Etapa','Tema','Concepto creativo','Gancho inicial','Descripción','Texto para el arte','Guion o estructura','Copy','CTA','Participación o UGC','Familia Dragon','Protagonistas','Evento vinculado','Recursos','Estado','KPI principal','Resultado obtenido','Aprendizaje','Acción','Condición','Hora'];
+  var q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'};
+  var lines=[H.map(q).join(',')];
+  ROWS.forEach(function(r){var m=MONTHS.filter(function(x){return r.f.indexOf(x.k)===0})[0];
+    lines.push([r.id,r.f,DOWL[dow(r.f)],m.n,weekIdx(r.f)+1,PLAT[r.pl].n,r.fmt,PIL[r.pil].n,r.obj,r.aud,r.aud2,r.etapa,r.tema,r.concepto,r.gancho,r.desc,r.arte,r.guion,r.copy,r.cta,r.ugc,r.dragon,r.prot,r.evento,r.rec,estOf(r),r.kpi,resOf(r),aprOf(r),r.acc,r.cond,hrTxt(r.h)].map(q).join(','))});
+  return '﻿'+lines.join('\r\n');
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-tab]');if(t){setTab(t.getAttribute('data-tab'));return}
+  var o=e.target.closest('[data-open]');if(o){openPiece(o.getAttribute('data-open'));return}
+  if(e.target.closest('[data-close]')){closePiece();return}
+  var a=e.target.closest('[data-act]');
+  if(a){var k=a.getAttribute('data-act');
+    if(k==='reset'){ui.fm=ui.fp=ui.fpil=ui.fe=ui.fa=ui.fc='all';ui.q='';render()}
+    if(k==='csv'&&dl){dl.save({filename:'calendario-will-of-fire-q4-2026.csv',data:csv()}).then(function(){setSync('Archivo listo')},function(){setSync('Descarga cancelada')})}
+    return}
+  var nd=e.target.closest('[data-note-del]');
+  if(nd){var id=nd.getAttribute('data-note-del');
+    if(ui.delId===id){ui.delId=null;if(db)db.doc('decisiones/'+id).delete().then(function(){setSync('Guardado')},function(){setSync('No se pudo quitar')})}
+    else{ui.delId=id;render()}}
+});
+document.addEventListener('change',function(e){
+  var el=e.target;
+  if(el.matches('select[data-f]')){ui[el.getAttribute('data-f')]=el.value;render();return}
+  if(el.matches('[data-est]')){var id=el.getAttribute('data-est');patchPieza(id,{estado:el.value},150);el.blur();ui.pending=false;render();return}
+});
+document.addEventListener('input',function(e){
+  var el=e.target;
+  if(el.id==='q'){ui.q=el.value;var w=document.getElementById('view');var pos=el.selectionStart;render();var q=document.getElementById('q');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(x){}}return}
+  if(el.matches('[data-res]')){ui.pending=true;patchPieza(el.getAttribute('data-res'),{resultado:el.value});return}
+  if(el.matches('[data-apr]')){ui.pending=true;patchPieza(el.getAttribute('data-apr'),{aprendizaje:el.value});return}
+  if(el.matches('[data-kpi]')){ui.pending=true;var d={};d[el.getAttribute('data-k')]=el.value;patchKpi(el.getAttribute('data-kpi'),d);return}
+});
+document.addEventListener('focusout',function(){setTimeout(function(){if(ui.pending){var a=document.activeElement;if(!(a&&a.matches&&a.matches('input,textarea,select'))){refresh()}}},0)});
+document.addEventListener('submit',function(e){
+  if(e.target.id==='noteForm'){e.preventDefault();var ta=document.getElementById('noteText');var v=ta.value.trim();if(!v||!db)return;
+    db.collection('decisiones').add({t:v,f:new Date().toISOString()}).then(function(){setSync('Guardado');ta.value=''},function(){setSync('No se pudo guardar')})}
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ui.open)closePiece()});
+
+/* ---------- arranque ---------- */
+var h=(location.hash||'').replace('#','');
+if(VIEWS[h])ui.tab=h;
+render();
+
+if(window.claude&&window.claude.use){
+  Promise.all([window.claude.use('db'),window.claude.use('user'),window.claude.use('downloads')]).then(function(r){
+    db=r[0];userCap=r[1];dl=r[2];
+    if(userCap&&userCap.can){try{var c=userCap.can('data.write');if(c===false)canWrite=false}catch(e){}}
+    if(!db){syncMsg='Sin guardado compartido';render();return}
+    syncMsg=canWrite?'Guardado compartido activo':'Solo lectura';
+    db.collection('piezas').onSnapshot(function(s){edits={};s.docs.forEach(function(d){edits[d.id]=d.data()});refresh()},function(){syncMsg='Sin conexión a datos';render()});
+    db.collection('kpi').onSnapshot(function(s){kpi={};s.docs.forEach(function(d){kpi[d.id]=d.data()});refresh()},function(){});
+    db.collection('decisiones').onSnapshot(function(s){notes=s.docs.map(function(d){var x=d.data();return {id:d.id,t:x.t,f:x.f}});refresh()},function(){});
+    render();
+  });
+} else { syncMsg='Sin guardado compartido'; render(); }
+})();
+</script>
+
+
+</body></html>
